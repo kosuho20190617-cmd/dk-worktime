@@ -1,1192 +1,1169 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html>
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <title>통합 관리 시스템</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  <link href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@700;800&family=Noto+Sans+KR:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>출퇴근 관리 시스템</title>
   <style>
-    :root {
-      --desk: #f8fafc; --paper: #ffffff; --ink: #25282d; --muted: #80838a; --line: #e3e0d6;
-    }
-    @media (prefers-color-scheme: dark) {
-      :root {
-        --desk: #121417; --paper: #1e2229; --ink: #ecebe5; --muted: #9a9da3; --line: #2e333d;
-      }
-    }
-    html, body { background-color: var(--desk); color: var(--ink); font-family: 'Noto Sans KR', sans-serif; margin: 0; padding: 0; }
-    .no-scrollbar::-webkit-scrollbar { display: none; }
-    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-    .schedule-dark-theme { background-color: #0b0f19 !important; color: #f1f5f9 !important; min-height: 100vh; padding-top: max(env(safe-area-inset-top, 0px), 36px) !important; }
-    .schedule-dark-theme .sched-sheet { background: #111827 !important; border: 1px solid #1f2937; border-radius: 12px; box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5); overflow: hidden; }
-    .schedule-dark-theme .sched-binding { height: 18px; background: radial-gradient(circle at 50% 52%, #0b0f19 0 4px, transparent 5px) 0 0/36px 18px repeat-x, #111827; border-bottom: 1px solid #1f2937; }
-    .schedule-dark-theme .sched-head { background: linear-gradient(135deg, #1e1b4b, #311042); color: #ffffff; display: flex; align-items: flex-end; justify-content: space-between; padding: 14px 18px; border-bottom: 1px solid #2d3748; }
-    .schedule-dark-theme .sched-ym small { display: block; font-size: 11px; opacity: .7; letter-spacing: .08em; color: #a5b4fc; }
-    .schedule-dark-theme .sched-ym b { font: 800 clamp(24px, 6vw, 38px)/1.05 'Nanum Myeongjo', Batang, serif; color: #ffffff; }
-    .schedule-dark-theme .sched-nav { display: flex; gap: 6px; align-items: center; }
-    .schedule-dark-theme .sched-nav button { font: inherit; font-size: 13px; color: #fff; background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.2); border-radius: 8px; min-width: 34px; height: 34px; padding: 0 10px; cursor: pointer; transition: background 0.2s; display: flex; align-items: center; justify-content: center; }
-    .schedule-dark-theme .sched-head { flex-wrap: wrap; gap: 8px; }
-    .schedule-dark-theme .sched-nav button { white-space: nowrap; flex-shrink: 0; touch-action: manipulation; }
-    .schedule-dark-theme .sched-nav button:hover { background: rgba(255,255,255,.2); }
-    .schedule-dark-theme .sched-dow, .schedule-dark-theme .sched-grid { display: grid; grid-template-columns: repeat(7, 1fr); }
-    .schedule-dark-theme .sched-dow div { text-align: center; padding: 8px 0; font-size: 11px; font-weight: 600; border-bottom: 1px solid #1f2937; color: #9ca3af; }
-    .schedule-dark-theme .sched-dow div:first-child { color: #f87171; }
-    .schedule-dark-theme .sched-dow div:last-child { color: #60a5fa; }
-    .schedule-dark-theme .sched-cell { font: inherit; color: #e5e7eb; text-align: left; background: #111827; border: 0; border-right: 1px solid #1f2937; border-bottom: 1px solid #1f2937; min-height: 72px; padding: 4px; cursor: pointer; display: flex; flex-direction: column; gap: 2px; position: relative; transition: background 0.15s; width: 100%; -webkit-tap-highlight-color: transparent; }
-    .schedule-dark-theme .sched-cell:nth-child(7n) { border-right: 0; }
-    .schedule-dark-theme .sched-cell:hover { background: #1f2937; }
-    .schedule-dark-theme .sched-top { display: flex; justify-content: space-between; align-items: center; width: 100%; pointer-events: none; }
-    .schedule-dark-theme .sched-n { font-size: 12px; font-weight: 600; width: 22px; height: 22px; display: grid; place-items: center; border-radius: 50%; color: #d1d5db; }
-    .schedule-dark-theme .sched-cell.c0 .sched-n, .schedule-dark-theme .sched-cell.hol .sched-n { color: #f87171; }
-    .schedule-dark-theme .sched-cell.c6 .sched-n { color: #60a5fa; }
-    .schedule-dark-theme .sched-cell.today .sched-n { background: #6366f1; color: #ffffff; }
-    .schedule-dark-theme .sched-hn { font-size: 9px; line-height: 1.1; color: #f87171; font-weight: 600; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; }
-    .schedule-dark-theme .sched-p { font-size: 10px; line-height: 1.2; color: #9ca3af; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; word-break: break-all; pointer-events: none; }
-    .schedule-dark-theme .sched-cell.has::after { content: ""; position: absolute; bottom: 4px; right: 4px; width: 5px; height: 5px; border-radius: 50%; background: #818cf8; }
-    .schedule-dark-theme .sched-cell.sel { outline: 2px solid #818cf8; outline-offset: -2px; background: #1e1b4b; }
-    .schedule-dark-theme .sched-foot { padding: 12px 16px; border-top: 1px solid #1f2937; background: #0f172a; }
-    .schedule-dark-theme .sched-foot h3 { margin: 0 0 6px; font: 800 13px/1.3 'Nanum Myeongjo', Batang, serif; color: #e2e8f0; }
-    .schedule-dark-theme .sched-li { display: flex; gap: 12px; align-items: flex-start; width: 100%; font: inherit; font-size: 12px; color: #cbd5e1; background: none; border: 0; border-bottom: 1px dashed #1e293b; padding: 8px 2px; cursor: pointer; text-align: left; -webkit-tap-highlight-color: transparent; }
-    .schedule-dark-theme .sched-li:hover { color: #ffffff; background: rgba(255,255,255,0.02); }
-    .schedule-dark-theme .sched-li .d { min-width: 50px; color: #94a3b8; font-weight: 600; }
-    .schedule-dark-theme .sched-li .nm { display: flex; flex-direction: column; gap: 2px; flex: 1; }
-    .schedule-dark-theme .sched-li.h .d { color: #f87171; }
+    body { font-family: 'Apple SD Gothic Neo', sans-serif; text-align: center; padding: 5px; background-color: #f7f9fa; margin: 0; box-sizing: border-box; }
+    .card, .container { background: white; padding: 15px 5px; border-radius: 16px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); max-width: 560px; width: 100%; margin: 10px auto; box-sizing: border-box; position: relative; }
+    h2 { color: #333; margin-bottom: 15px; font-size: 18px; }
+    h3 { color: #2b7a78; margin-top: 20px; text-align: left; font-size: 14px; border-bottom: 2px solid #3aafa9; padding-bottom: 5px; padding-left: 5px; }
+    button { font-size: 16px; padding: 14px 0; border-radius: 8px; border: none; cursor: pointer; font-weight: bold; color: white; -webkit-tap-highlight-color: transparent; }
+    
+    #home-view button { width: 100%; margin-bottom: 15px; padding: 16px 0; }
+    .btn-staff { background-color: #2b7a78; }
+    .btn-boss { background-color: #3aafa9; }
+
+    #staff-view input, select { font-size: 16px; padding: 12px; margin-bottom: 20px; width: 100%; border-radius: 8px; border: 1px solid #ddd; box-sizing: border-box; text-align: center; background-color: white; }
+    .btn-group { display: flex; gap: 10px; justify-content: center; }
+    .btn-group button { width: 48%; }
+    .btn-in { background-color: #2b7a78; }
+    .btn-out { background-color: #e2584d; }
+    #message { margin-top: 20px; font-size: 15px; font-weight: bold; color: #2b7a78; line-height: 1.5; word-break: break-all; }
+
+    .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; padding: 0 5px; }
+    .top-bar-right { display: flex; gap: 4px; flex-wrap: wrap; justify-content: flex-end; }
+    .top-bar button { padding: 8px 8px; font-size: 11px; background-color: #3aafa9; width: auto; }
+    .btn-pw-change { background-color: #555 !important; }
+    .btn-log-view { background-color: #2980b9 !important; }
+    .btn-edit-log-view { background-color: #d35400 !important; }
+    .btn-boss-manage { background-color: #8e44ad !important; }
+    
+    .filter-box { display: flex; gap: 6px; margin: 8px 0 12px 0; justify-content: flex-start; align-items: center; padding: 0 4px; }
+    .filter-box select { font-size: 12px; padding: 6px; margin-bottom: 0; width: auto; flex: 1; border-radius: 6px; border: 1px solid #ccc; background: #fff; }
+    .filter-box button { padding: 6px 10px; font-size: 12px; width: auto; background-color: #6c757d; }
+
+    table { width: 100%; border-collapse: collapse; margin-top: 5px; font-size: 11px; table-layout: fixed; }
+    th, td { padding: 6px 1px; border-bottom: 1px solid #eee; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; vertical-align: middle; }
+    th { background-color: #f1f3f5; color: #333; font-size: 11px; }
+
+    td.action-cell { display: flex; justify-content: center; align-items: center; border-bottom: 1px solid #eee; padding: 12px 0; gap: 4px; }
+    .btn-action { padding: 4px 8px; font-size: 10px; border-radius: 4px; margin: 0; display: inline-block; width: auto; }
+    .btn-edit { background-color: #f39c12; }
+    .btn-del { background-color: #e74c3c; }
+
+    .btn-main { position: absolute; top: 12px; left: 12px; background-color: #f0f0f0; border: 1px solid #ccc; padding: 6px 12px; border-radius: 6px; cursor: pointer; font-weight: bold; font-size: 12px; color: #444; width: auto; }
+    .btn-main:hover { background-color: #e4e4e4; }
+    
+    .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); justify-content: center; align-items: center; z-index: 10; box-sizing: border-box; padding: 20px; }
+    .modal-content { background: white; padding: 25px 20px; border-radius: 16px; width: 100%; max-width: 320px; text-align: center; box-sizing: border-box; }
+    .modal-content input { font-size: 15px; padding: 12px; width: 100%; border-radius: 8px; border: 1px solid #ddd; text-align: center; margin-bottom: 12px; box-sizing: border-box; background-color: white; }
+    .modal-btns { display: flex; gap: 10px; margin-top: 10px; }
+    .modal-btns button { width: 50%; padding: 12px 0; margin-bottom: 0; font-size: 14px; }
+    .btn-cancel { background-color: #ccc; }
+    .btn-modal-del { background-color: #e74c3c; width: 100%; margin-top: 8px; padding: 10px 0; font-size: 13px; font-weight: bold; color: white; border: none; border-radius: 8px; cursor: pointer; }
+
+    .log-modal-content { background: white; padding: 20px 15px; border-radius: 16px; width: 100%; max-width: 520px; text-align: center; box-sizing: border-box; max-height: 80vh; display: flex; flex-direction: column; }
+    .log-table-container { overflow-y: auto; max-height: 350px; border: 1px solid #eee; border-radius: 8px; margin: 10px 0; }
+
+    /* ===== 급여 계산 ===== */
+    .pay-box { text-align: left; padding: 0 4px; }
+    .pay-row { display: flex; gap: 6px; align-items: center; margin: 8px 0; }
+    .pay-box select, .pay-box input[type="number"], .pay-box input[type="date"] { font-size: 13px; padding: 8px; margin: 0; border-radius: 6px; border: 1px solid #ccc; background: #fff; box-sizing: border-box; min-width: 0; }
+    .pay-box select { flex: 1; width: auto; }
+    .pay-box input[type="number"] { flex: 1; width: auto; text-align: right; }
+    .pay-box input[type="date"] { flex: 1; width: auto; }
+    .pay-btn { padding: 8px 14px; font-size: 13px; background-color: #3aafa9; border-radius: 6px; width: auto; }
+    .pay-check { display: block; font-size: 12px; color: #444; margin: 6px 0; }
+    .pay-check input { margin-right: 4px; vertical-align: middle; }
+    .pay-tabs { display: flex; gap: 4px; margin: 10px 0 6px 0; }
+    .pay-tab { flex: 1; padding: 9px 0; font-size: 13px; background-color: #b8c4c2; border-radius: 6px; }
+    .pay-tab.active { background-color: #2b7a78; }
+    .pay-period { font-size: 12px; color: #2b7a78; font-weight: bold; margin: 8px 0 6px 0; text-align: center; }
+    .pay-card { border: 1px solid #e3e8e8; border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; background: #fbfdfd; }
+    .pay-card.total { background: #eaf6f5; border-color: #3aafa9; }
+    .pay-card-title { font-weight: bold; font-size: 14px; color: #333; margin-bottom: 6px; }
+    .pay-line { display: flex; justify-content: space-between; font-size: 12px; color: #555; padding: 2px 0; }
+    .pay-line b { color: #333; }
+    .pay-line.sum { border-top: 1px dashed #bbb; margin-top: 4px; padding-top: 6px; font-size: 14px; }
+    .pay-line.sum b { color: #e2584d; font-size: 15px; }
+    .pay-note { font-size: 10px; color: #888; line-height: 1.5; margin-top: 8px; }
+    .pay-empty { text-align: center; font-size: 12px; color: #888; padding: 14px 0; }
+    .pay-label { font-size: 12px; color: #444; white-space: nowrap; min-width: 64px; }
+    .pay-box textarea { width: 100%; box-sizing: border-box; font-size: 13px; padding: 8px; border: 1px solid #ccc; border-radius: 6px; margin: 4px 0 8px 0; }
   </style>
 </head>
-<body class="transition-colors duration-200">
+<body>
 
-  <!-- 1. 홈 화면 -->
-  <div id="homeView" class="min-h-screen flex flex-col items-center justify-center p-6 space-y-6">
-    <div class="text-center space-y-2">
-      <div class="inline-block bg-indigo-100 dark:bg-indigo-900/50 p-3 rounded-2xl text-indigo-600 dark:text-indigo-400 mb-2 shadow-sm">
-        <i class="fa-solid fa-clipboard-user text-4xl"></i>
-      </div>
-      <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">근무 및 업무 통합 시스템</h1>
-      <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">원하시는 메뉴를 선택해 주세요.</p>
-    </div>
-    <div class="w-full max-w-sm space-y-4">
-      <button type="button" onclick="switchView('work')" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white p-4 rounded-2xl shadow-md transition flex items-center justify-between group">
-        <div class="flex items-center space-x-3">
-          <div class="bg-white/15 p-3 rounded-xl"><i class="fa-regular fa-clock text-xl"></i></div>
-          <div class="text-left">
-            <div class="text-lg font-bold">근무 및 연차</div>
-            <div class="text-xs text-indigo-200">연장,특근 근무 및 연차 관리</div>
-          </div>
-        </div>
-        <i class="fa-solid fa-chevron-right text-indigo-200 group-hover:translate-x-1 transition"></i>
-      </button>
-      <button type="button" onclick="switchView('schedule')" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white p-4 rounded-2xl shadow-md transition flex items-center justify-between group">
-        <div class="flex items-center space-x-3">
-          <div class="bg-white/15 p-3 rounded-xl"><i class="fa-regular fa-calendar-days text-xl"></i></div>
-          <div class="text-left">
-            <div class="text-lg font-bold">업무 일지</div>
-            <div class="text-xs text-emerald-100">업무 내용 관리</div>
-          </div>
-        </div>
-        <i class="fa-solid fa-chevron-right text-emerald-200 group-hover:translate-x-1 transition"></i>
-      </button>
-    </div>
+  <div id="home-view" class="card">
+    <h2>🏢 출퇴근 기록 시스템</h2>
+    <button class="btn-staff" onclick="switchView('staff')">👤 직원</button>
+    <button class="btn-boss" onclick="openLoginModal()">👑 관리자 로그인</button>
   </div>
 
-  <!-- 2. 근무 및 연차 화면 -->
-  <div id="workView" class="hidden min-h-screen flex flex-col">
-    <header class="bg-indigo-700 text-white shadow-md sticky top-0 z-30 pt-3 sm:pt-0">
-      <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 sm:h-18 flex items-center justify-between">
-        <div class="flex items-center space-x-2 sm:space-x-3">
-          <button type="button" onclick="goHome()" class="bg-white/10 hover:bg-white/20 p-2 rounded-lg text-white mr-1" title="홈으로"><i class="fa-solid fa-house"></i></button>
-          <div>
-            <h1 class="text-sm sm:text-xl font-bold tracking-tight">근무 및 연차 관리</h1>
-          </div>
-        </div>
-        <div class="flex items-center space-x-2">
-          <button type="button" id="openAddModalBtn" class="bg-emerald-500 hover:bg-emerald-400 text-white px-3 sm:px-4 py-1.5 sm:py-2 rounded-lg text-xs sm:text-sm font-semibold shadow-sm transition flex items-center space-x-1"><i class="fa-solid fa-plus"></i><span>등록</span></button>
-        </div>
-      </div>
-    </header>
-    <main class="max-w-7xl mx-auto px-2 sm:px-6 lg:px-8 py-4 sm:py-6 flex-1 w-full space-y-4">
-      <section class="bg-white dark:bg-slate-800 rounded-xl shadow-sm border border-slate-200 dark:border-slate-700 p-3 flex flex-col md:flex-row items-center justify-between gap-3">
-        <div class="flex items-center space-x-2 w-full md:w-auto justify-between">
-          <button type="button" id="prevMonthBtn" class="p-2 text-slate-500 hover:text-indigo-600 rounded-lg"><i class="fa-solid fa-chevron-left"></i></button>
-          <input type="month" id="monthPicker" class="text-base font-bold bg-transparent border border-slate-300 dark:border-slate-600 rounded-lg px-2 py-1">
-          <button type="button" id="nextMonthBtn" class="p-2 text-slate-500 hover:text-indigo-600 rounded-lg"><i class="fa-solid fa-chevron-right"></i></button>
-          <button type="button" id="todayBtn" class="text-xs bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 font-medium px-2.5 py-1.5 rounded-md border border-slate-200 dark:border-slate-600">이번 달</button>
-        </div>
-        <div class="flex items-center space-x-2 w-full md:w-auto justify-end">
-          <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">근무자:</span>
-          <select id="workerFilter" class="bg-slate-50 dark:bg-slate-700 border border-slate-300 dark:border-slate-600 text-xs sm:text-sm rounded-lg px-2.5 py-1.5"><option value="ALL">전체 보기</option></select>
-        </div>
-      </section>
-      <section class="bg-white dark:bg-slate-800 rounded-xl shadow-sm border border-slate-200 dark:border-slate-700 p-1.5 sm:p-6 overflow-x-auto">
-        <div class="flex flex-wrap items-center justify-end gap-1.5 text-[10px] mb-2 px-1 text-slate-600 dark:text-slate-300">
-          <span class="px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 dark:bg-indigo-900/50 dark:text-indigo-200 border border-indigo-200 dark:border-indigo-700">연근(연장)</span>
-          <span class="px-1.5 py-0.5 rounded bg-amber-50 text-amber-700 dark:bg-amber-900/50 dark:text-amber-200 border border-amber-200 dark:border-amber-700">특근</span>
-          <span class="px-1.5 py-0.5 rounded bg-purple-50 text-purple-700 dark:bg-purple-900/50 dark:text-purple-200 border border-purple-200 dark:border-purple-700">야간</span>
-          <span class="px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-200 border border-emerald-200 dark:border-emerald-700">연차·반차·조퇴</span>
-          <span class="px-1.5 py-0.5 rounded bg-red-50 text-red-600 dark:bg-red-900/40 dark:text-red-300 border border-red-200 dark:border-red-800">공휴일</span>
-        </div>
-        <div class="grid grid-cols-7 text-center font-semibold text-xs sm:text-sm text-slate-500 border-b dark:border-slate-700 pb-1.5 mb-1.5 min-w-[280px]">
-          <div class="text-red-500">일</div><div>월</div><div>화</div><div>수</div><div>목</div><div>금</div><div class="text-blue-500">토</div>
-        </div>
-        <div id="calendarGrid" class="grid grid-cols-7 gap-0.5 sm:gap-1 min-w-[280px]"></div>
-      </section>
-      <section class="bg-white dark:bg-slate-800 rounded-xl shadow-sm border border-slate-200 dark:border-slate-700 p-3 space-y-3">
-        <h3 class="text-xs sm:text-sm font-bold flex items-center space-x-2"><i class="fa-solid fa-users text-indigo-600"></i><span>근무자별 월간 집계 내역</span></h3>
-        <div id="workerBreakdownContainer" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
-      </section>
-    </main>
+  <div id="staff-view" class="card" style="display: none;">
+    <button class="btn-main" onclick="switchView('home')">🏠 메인 화면</button>
+    <h2>👤 직원 출퇴근 체크</h2>
+    <div>
+      <input type="text" id="name" placeholder="이름을 입력하세요">
+    </div>
+    <div class="btn-group">
+      <button class="btn-in" onclick="sendData('출근')">출근하기</button>
+      <button class="btn-out" onclick="sendData('퇴근')">퇴근하기</button>
+    </div>
+    <div id="message"></div>
   </div>
 
-  <!-- 3. 업무 일지 화면 -->
-  <div id="scheduleView" class="hidden min-h-screen flex flex-col p-3 sm:p-6 schedule-dark-theme">
-    <div class="max-w-[820px] w-full mx-auto mb-3 flex justify-between items-center bg-slate-800/60 p-2.5 rounded-xl border border-slate-700/60 shadow-md">
-      <button type="button" onclick="goHome()" class="bg-indigo-600 hover:bg-indigo-500 text-white px-3.5 py-1.5 rounded-lg text-xs font-bold flex items-center space-x-1.5 shadow transition"><i class="fa-solid fa-house"></i><span>홈으로</span></button>
-    </div>
-    <div class="cal-wrap flex flex-col gap-4 max-w-[820px] w-full mx-auto pb-6">
-  <!-- 업무 일지 직접 추가/관리 모달 -->
-  <div id="schedModal" style="display: none; width: 100%; box-sizing: border-box;">
-    <div style="background: #111827; color: #f1f5f9; width: 100%; border-radius: 16px; border: 2px solid #6366f1; display: flex; flex-direction: column; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.9); overflow: hidden;">
-      
-      <!-- 상단 타이틀 -->
-      <div style="background: #1f2937; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #374151; flex-shrink: 0;">
-        <div>
-          <h3 id="modalDateTitle" style="margin: 0; font-size: 15px; font-weight: bold; color: #818cf8;">업무 일지 등록</h3>
-          <p id="modalLunar" style="margin: 2px 0 0 0; font-size: 11px; color: #9ca3af;">날짜, 설비, 작업 내용 입력</p>
-        </div>
-        <button type="button" data-sched-close="1" style="background: none; border: none; color: #9ca3af; font-size: 20px; cursor: pointer; padding: 4px;"><i class="fa-solid fa-xmark"></i></button>
-      </div>
-
-      <!-- 내부 콘텐츠 (스크롤 가능) -->
-      <div style="padding: 16px; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 14px;">
-        
-        <!-- 새 설비 작업 추가 폼 -->
-        <div style="background: #1f2937; padding: 12px; border-radius: 10px; border: 1px solid #374151; display: flex; flex-direction: column; gap: 10px;">
-          <h4 style="margin: 0; font-size: 12px; font-weight: bold; color: #a5b4fc;"><i class="fa-solid fa-pen-to-square" style="margin-right: 4px;"></i> <span id="schedFormTitle">업무 일지 작성</span></h4>
-          <div>
-            <label style="display: block; font-size: 10px; font-weight: bold; color: #d1d5db; margin-bottom: 3px;">날짜 선택 *</label>
-            <input type="date" id="inputSchedDate" style="width: 100%; padding: 8px 10px; background: #0b0f19; border: 1px solid #4b5563; border-radius: 6px; font-size: 13px; color: #fff; box-sizing: border-box;">
-          </div>
-          <div>
-            <label style="display: block; font-size: 10px; font-weight: bold; color: #d1d5db; margin-bottom: 3px;">설비명 *</label>
-            <input type="text" id="inputFacility" placeholder=" " style="width: 100%; padding: 8px 10px; background: #0b0f19; border: 1px solid #4b5563; border-radius: 6px; font-size: 13px; color: #fff; box-sizing: border-box;">
-          </div>
-          <div>
-            <label style="display: block; font-size: 10px; font-weight: bold; color: #d1d5db; margin-bottom: 3px;">작업 내용 *</label>
-            <textarea id="inputTaskMemo" rows="3" placeholder=" " style="width: 100%; padding: 8px 10px; background: #0b0f19; border: 1px solid #4b5563; border-radius: 6px; font-size: 13px; color: #fff; box-sizing: border-box; resize: none;"></textarea>
-          </div>
-          <div id="schedMaterialsWrap" style="display: block;">
-            <label style="display: block; font-size: 10px; font-weight: bold; color: #fbbf24; margin-bottom: 3px;">필요 자재 및 공구</label>
-            <textarea id="inputMaterials" rows="2" placeholder=" " style="width: 100%; padding: 8px 10px; background: #0b0f19; border: 1px solid #b45309; border-radius: 6px; font-size: 13px; color: #fff; box-sizing: border-box; resize: none;"></textarea>
-            <div id="schedBackendNote" style="display: none; margin-top: 4px; font-size: 11px; color: #f87171;">시트(앱스스크립트)가 옛 버전이라 이 칸은 저장되지 않아요. 새 버전으로 배포해 주세요.</div>
-          </div>
-          <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 2px;">
-            <span id="schedModalMsg" style="font-size: 11px; color: #34d399; font-weight: 500;"></span>
-            <button type="button" id="addSchedTaskBtn" style="padding: 8px 16px; background: #4f46e5; color: #fff; border: none; border-radius: 6px; font-size: 12px; font-weight: bold; cursor: pointer; display: flex; align-items: center; gap: 4px;"><i class="fa-solid fa-check"></i> <span id="schedSaveLabel">저장하기</span></button>
-          </div>
-        </div>
-
-        <!-- 해당 월 등록된 전체 작업 목록 확인 및 삭제 -->
-        <div>
-          <h4 style="margin: 0 0 6px 0; font-size: 11px; font-weight: bold; color: #9ca3af; text-transform: uppercase;"><i class="fa-solid fa-list-check" style="margin-right: 4px; color: #818cf8;"></i> 이달의 등록된 작업 목록</h4>
-          <div id="facilityTaskList" style="display: flex; flex-direction: column; gap: 6px; max-height: 140px; overflow-y: auto;">
-            <p style="font-size: 12px; color: #6b7280; text-align: center; margin: 6px 0;">등록된 작업이 없습니다.</p>
-          </div>
-        </div>
-
-      </div>
-
-      <!-- 하단 닫기 버튼 -->
-      <div style="background: #1f2937; padding: 12px 16px; border-top: 1px solid #374151; display: flex; justify-content: flex-end; flex-shrink: 0;">
-        <button type="button" data-sched-close="1" style="padding: 8px 16px; background: #374151; color: #d1d5db; border: none; border-radius: 6px; font-size: 12px; font-weight: 500; cursor: pointer;">닫기</button>
-      </div>
-
-    </div>
-  </div>
-
-      <div class="sched-sheet">
-        <div class="sched-binding" aria-hidden="true"></div>
-        <div class="sched-head">
-          <div class="sched-ym"><small id="y"></small><b id="m"></b></div>
-          <div class="sched-nav">
-            <!-- [추가] 버튼 - onclick 직접 연결로 클릭 신뢰성 100% 확보 -->
-            <button type="button" id="openNewSchedModalBtn" data-sched-open="1" style="background: #4f46e5; border-color: #6366f1; font-weight: bold;"><i class="fa-solid fa-plus mr-1"></i> 추가</button>
-            <button type="button" id="prev" aria-label="이전 달">◀</button>
-            <button type="button" id="today">오늘</button>
-            <button type="button" id="next" aria-label="다음 달">▶</button>
-          </div>
-        </div>
-        <div class="sched-dow"><div>일</div><div>월</div><div>화</div><div>수</div><div>목</div><div>금</div><div>토</div></div>
-        <div class="sched-grid" id="schedGrid"></div>
-        <div id="schedDayPanel" style="display: none; padding: 12px 16px; border-top: 1px solid #1f2937; background: #0b1220;"></div>
-        <div class="sched-foot"><h3 id="fh"></h3><div id="list"></div><button type="button" data-sched-open="1" style="margin-top:10px;width:100%;padding:12px;background:#4f46e5;color:#fff;border:0;border-radius:10px;font-size:14px;font-weight:bold;"><i class="fa-solid fa-plus"></i> 업무 일지 추가</button></div>
+  <div id="admin-view" class="container" style="display: none;">
+    <button class="btn-main" onclick="switchView('home')">🏠 메인 화면</button>
+    <h2 id="admin-title">👑 관리자 현황</h2>
+    <div class="top-bar">
+      <span id="update-time" style="font-size: 11px; color: #666;">대기 중...</span>
+      <div class="top-bar-right">
+        <button id="btn-boss-manage" class="btn-boss-manage" onclick="openBossManageModal()">사장님 관리</button>
+        <button class="btn-edit-log-view" onclick="openEditLogModal()">수정/삭제이력</button>
+        <button class="btn-log-view" onclick="openLogModal()">접속로그</button>
+        <button class="btn-pw-change" onclick="openPwModal()">비번변경</button>
+        <button onclick="loadData()">새로고침</button>
       </div>
     </div>
-  </div>
 
-  <!-- 근무 등록/수정 모달 -->
-  <div id="entryModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center hidden p-4">
-    <div class="bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 rounded-2xl shadow-xl border dark:border-slate-700 w-full max-w-md overflow-hidden">
-      <div class="bg-slate-50 dark:bg-slate-900 px-6 py-4 border-b dark:border-slate-700 flex items-center justify-between">
-        <h3 id="modalTitle" class="text-lg font-bold">내역 등록</h3>
-        <button type="button" id="closeModalBtn" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-lg"></i></button>
-      </div>
-      <form id="recordForm" class="p-6 space-y-4">
-        <input type="hidden" id="recordId">
-        <div><label class="block text-xs font-bold mb-1">날짜 *</label><input type="date" id="inputDate" required class="w-full px-3 py-2 border dark:border-slate-600 rounded-lg text-sm bg-transparent"></div>
-        <div><label class="block text-xs font-bold mb-1">이름 *</label><input type="text" id="inputWorker" placeholder="예: 홍길동" required class="w-full px-3 py-2 border dark:border-slate-600 rounded-lg text-sm bg-transparent"></div>
-        <div>
-          <label class="block text-xs font-bold mb-1">구분 *</label>
-          <select id="inputCategory" required class="w-full px-3 py-2 border dark:border-slate-600 rounded-lg text-sm bg-transparent">
-            <option value="연장근무" class="dark:bg-slate-800">연장근무</option>
-            <option value="휴일특근" class="dark:bg-slate-800">휴일특근</option>
-            <option value="야간근무" class="dark:bg-slate-800">야간근무</option>
-            <option value="연차" class="dark:bg-slate-800">연차 (8h)</option>
-            <option value="반차" class="dark:bg-slate-800">반차 (4h)</option>
-            <option value="조퇴" class="dark:bg-slate-800">조퇴</option>
+    <h3>📅 월별 총 근무 시간 요약</h3>
+    <div class="filter-box">
+      <select id="summary-year-select" onchange="renderSummary()"></select>
+      <select id="summary-month-select" onchange="renderSummary()"></select>
+      <button onclick="resetSummaryFilter()">전체보기</button>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th>이름</th>
+          <th>총 근무시간</th>
+        </tr>
+      </thead>
+      <tbody id="summary-list">
+        <tr><td colspan="2">데이터 불러오는 중...</td></tr>
+      </tbody>
+    </table>
+
+    <h3>💰 급여 계산</h3>
+    <div class="pay-box">
+      <div class="pay-card">
+        <div class="pay-card-title">직원별 급여 설정</div>
+        <div class="pay-row"><select id="wage-name-select" onchange="onWageNameChange()"></select></div>
+        <div class="pay-row"><span class="pay-label">업무 시작일</span><input type="date" id="wage-start-input"></div>
+        <div class="pay-row"><span class="pay-label">시급 (원)</span><input type="number" id="wage-input" placeholder="예: 10320" inputmode="numeric" min="0"></div>
+        <div class="pay-row"><span class="pay-label">급여 형태</span>
+          <select id="wage-type-select">
+            <option value="day">일급</option>
+            <option value="week">주급</option>
+            <option value="month" selected>월급</option>
           </select>
         </div>
-        <div><label class="block text-xs font-bold mb-1">시간 *</label><input type="number" id="inputHours" step="0.5" min="0" max="24" required class="w-full px-3 py-2 border dark:border-slate-600 rounded-lg text-sm bg-transparent"></div>
-        <div><label class="block text-xs font-bold mb-1">사유 및 비고</label><textarea id="inputMemo" rows="3" class="w-full px-3 py-2 border dark:border-slate-600 rounded-lg text-sm resize-none bg-transparent">생산-Line 설비 유지 관리</textarea></div>
-        <div class="flex items-center justify-between pt-3 border-t dark:border-slate-700">
-          <button type="button" id="deleteModalBtn" class="px-4 py-2 text-sm font-medium text-red-600 bg-red-50 dark:bg-red-900/30 rounded-lg hidden">삭제</button>
-          <div class="flex space-x-2 ml-auto">
-            <button type="button" id="cancelModalBtn" class="px-4 py-2 text-sm text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-700 rounded-lg">취소</button>
-            <button type="submit" class="px-5 py-2 text-sm text-white bg-indigo-600 rounded-lg">저장</button>
-          </div>
-        </div>
-      </form>
+        <div class="pay-row"><button class="pay-btn" style="flex:1;" onclick="saveWage()">직원 설정 저장</button></div>
+        <div class="pay-note">※ 한 번 저장하면 수정하기 전까지 계속 적용돼요. 일급은 하루, 주급은 시작일부터 7일 단위, 월급은 시작일의 '일'부터 다음 달 전날까지 정산해요. 시작일을 비우면 주는 월~일, 월은 1일~말일이에요.</div>
+      </div>
+
+      <div class="pay-card">
+        <div class="pay-card-title">휴일 설정 (휴일근무수당 기준)</div>
+        <label class="pay-check"><input type="checkbox" id="holiday-sunday-toggle" checked>일요일을 휴일로 적용</label>
+        <textarea id="holiday-dates" rows="3" placeholder="공휴일 날짜를 한 줄에 하나씩 입력 (예: 2026-12-25)"></textarea>
+        <div class="pay-row"><button class="pay-btn" style="flex:1;" onclick="saveHolidays()">휴일 설정 저장</button></div>
+      </div>
+
+      <label class="pay-check"><input type="checkbox" id="holiday-toggle" checked onchange="renderPayroll()">주휴수당 포함 (주급·월급 / 주 15시간 이상 근무 시 자동 계산)</label>
+      <label class="pay-check"><input type="checkbox" id="holiday-work-toggle" checked onchange="renderPayroll()">휴일근무수당 포함 (휴일 근무 시간 × 시급 × 0.5 가산)</label>
+
+      <div class="pay-row">
+        <input type="date" id="pay-date" onchange="renderPayroll()">
+        <button class="pay-btn" style="background-color:#6c757d;" onclick="setPayToday()">오늘</button>
+      </div>
+      <div class="pay-period" id="pay-period-label"></div>
+      <div id="pay-result"></div>
+      <div class="pay-note">
+        ※ 기본급 = 시급 × 근무시간(분 단위, 원 미만 반올림). 일급은 선택한 날짜 하루, 주급·월급은 직원별 정산기간 전체입니다. 퇴근 기록이 없는 건은 제외됩니다.<br>
+        ※ 주휴수당(주급·월급에만 적용) = 주 근무시간이 15시간 이상일 때 (주 근무시간 ÷ 40 × 8시간, 최대 8시간) × 시급. 월급에는 각 주의 마지막 날이 정산기간에 속하는 주의 주휴수당이 합산됩니다. 소정근로일 개근 여부는 반영하지 않습니다.<br>
+        ※ 휴일근무수당 = 휴일(일요일·등록한 공휴일)에 일한 시간 × 시급 × 0.5 (8시간 초과분은 × 1.0). 기본급에 1.0배는 이미 포함되어 있어 가산분만 더합니다. 연장·야간 가산은 포함하지 않습니다.
+      </div>
+    </div>
+
+    <h3>📋 날짜별 근무 상세 기록</h3>
+    <div class="filter-box">
+      <select id="record-year-select" onchange="renderRecords()"></select>
+      <select id="record-month-select" onchange="renderRecords()"></select>
+      <select id="record-day-select" onchange="renderRecords()"></select>
+      <button onclick="resetRecordFilter()">전체보기</button>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th style="width: 15%;">이름</th>
+          <th style="width: 25%;">출근</th>
+          <th style="width: 25%;">퇴근</th>
+          <th style="width: 20%;">근무시간</th>
+          <th style="width: 15%;">관리</th>
+        </tr>
+      </thead>
+      <tbody id="record-list">
+        <tr><td colspan="5">데이터 불러오는 중...</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- 로그인 모달 -->
+  <div id="login-modal" class="modal">
+    <div class="modal-content">
+      <h3>사장님 로그인</h3>
+      <p style="font-size: 12px; color: #666; margin-bottom: 12px;">사장님 이름을 입력하세요.</p>
+      <input type="text" id="login-id" placeholder="아이디 또는 이름">
+      <input type="password" id="admin-pw" placeholder="비밀번호 입력">
+      <div class="modal-btns">
+        <button class="btn-cancel" onclick="closeLoginModal()">취소</button>
+        <button class="btn-boss" onclick="checkPassword()">확인</button>
+      </div>
     </div>
   </div>
 
-  <!-- 통합 스크립트 -->
+  <!-- 비밀번호 변경 모달 -->
+  <div id="pw-modal" class="modal">
+    <div class="modal-content">
+      <h3>비밀번호 변경</h3>
+      <input type="password" id="current-pw" placeholder="현재 비밀번호">
+      <input type="password" id="new-pw" placeholder="새 비밀번호">
+      <div class="modal-btns">
+        <button class="btn-cancel" onclick="closePwModal()">취소</button>
+        <button class="btn-boss" onclick="changePassword()">변경</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 사장님 관리 모달 (마스터 전용) -->
+  <div id="boss-manage-modal" class="modal">
+    <div class="log-modal-content">
+      <h3>👑 사장님 계정 관리</h3>
+      <p style="font-size: 11px; color: #666; margin-bottom: 5px;">사장님 계정(아이디=이름)을 추가·수정·삭제합니다.</p>
+      <div style="display: flex; gap: 5px; margin-bottom: 10px;">
+        <input type="text" id="new-boss-name" placeholder="사장님 이름" style="margin:0; font-size:13px; padding:8px;">
+        <input type="password" id="new-boss-pw" placeholder="비밀번호" style="margin:0; font-size:13px; padding:8px;">
+        <button class="btn-boss" style="padding: 8px 12px; font-size: 12px; width: auto;" onclick="addBoss()">추가</button>
+      </div>
+      <div class="log-table-container">
+        <table>
+          <thead>
+            <tr>
+              <th style="width: 50%;">사장님 이름</th>
+              <th style="width: 50%;">관리</th>
+            </tr>
+          </thead>
+          <tbody id="boss-list-tbody">
+            <tr><td colspan="2">목록 로딩 중...</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <button class="btn-boss" style="width: 100%; margin-top: 10px; padding: 10px 0;" onclick="closeBossManageModal()">닫기</button>
+    </div>
+  </div>
+
+  <!-- 사장님 정보 수정 모달 -->
+  <div id="edit-boss-modal" class="modal">
+    <div class="modal-content">
+      <h3>사장님 계정 수정</h3>
+      <p id="edit-boss-target-label" style="font-size: 12px; color: #666; margin-bottom: 10px;"></p>
+      <label style="font-size: 11px; display:block; text-align:left; color:#555;">새로운 사장님 이름</label>
+      <input type="text" id="edit-boss-name-input" placeholder="이름">
+      <label style="font-size: 11px; display:block; text-align:left; color:#555;">새로운 비밀번호 (비워두면 기존 유지)</label>
+      <input type="password" id="edit-boss-pw-input" placeholder="변경할 때만 입력">
+      <div class="modal-btns">
+        <button class="btn-cancel" onclick="closeEditBossModal()">취소</button>
+        <button class="btn-boss" onclick="saveEditedBoss()">저장</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 접속 로그 모달 -->
+  <div id="log-modal" class="modal">
+    <div class="log-modal-content">
+      <h3>👑 로그인 접속 로그</h3>
+      <div class="log-table-container">
+        <table>
+          <thead>
+            <tr>
+              <th style="width: 38%;">접속 시간</th>
+              <th style="width: 22%;">구분</th>
+              <th style="width: 25%;">이름</th>
+              <th id="log-action-th" style="width: 15%; display: none;">관리</th>
+            </tr>
+          </thead>
+          <tbody id="log-list">
+            <tr><td colspan="4">로그 불러오는 중...</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div style="display: flex; gap: 5px; margin-top: 10px;">
+        <button id="btn-clear-all-logs" class="btn-modal-del" style="display: none; margin-top:0; background-color:#c0392b;" onclick="clearAllLogs()">전체 로그 초기화</button>
+        <button class="btn-boss" style="width: 100%; padding: 10px 0;" onclick="closeLogModal()">닫기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 수정/삭제 이력 모달 -->
+  <div id="edit-log-modal" class="modal">
+    <div class="log-modal-content" style="max-width: 580px;">
+      <h3>📋 근무기록 수정 및 삭제 이력</h3>
+      <div class="log-table-container">
+        <table>
+          <thead>
+            <tr>
+              <th style="width: 26%;">작업시간</th>
+              <th style="width: 15%;">관리자</th>
+              <th style="width: 14%;">구분</th>
+              <th style="width: 30%;">대상 및 상세</th>
+              <th id="edit-log-action-th" style="width: 15%; display: none;">관리</th>
+            </tr>
+          </thead>
+          <tbody id="edit-log-list">
+            <tr><td colspan="5">이력 불러오는 중...</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div style="display: flex; gap: 5px; margin-top: 10px;">
+        <button id="btn-clear-all-edit-logs" class="btn-modal-del" style="display: none; margin-top:0; background-color:#c0392b;" onclick="clearAllEditLogs()">전체 이력 초기화</button>
+        <button class="btn-boss" style="width: 100%; padding: 10px 0;" onclick="closeEditLogModal()">닫기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 기록 수정 모달 -->
+  <div id="edit-modal" class="modal">
+    <div class="modal-content">
+      <h3>근무 시간 수정</h3>
+      <p id="edit-info" style="font-size: 12px; color: #666; margin-bottom: 10px;"></p>
+      <label style="font-size: 11px; display:block; text-align:left; color:#555;">출근 시간 (YYYY-MM-DD HH:mm:ss)</label>
+      <input type="text" id="edit-in-time" placeholder="출근시간">
+      <label style="font-size: 11px; display:block; text-align:left; color:#555;">퇴근 시간 (YYYY-MM-DD HH:mm:ss)</label>
+      <input type="text" id="edit-out-time" placeholder="퇴근시간 (없으면 공백)">
+      <div class="modal-btns">
+        <button class="btn-cancel" onclick="closeEditModal()">취소</button>
+        <button class="btn-boss" onclick="saveEditedTime()">저장</button>
+      </div>
+      <button class="btn-modal-del" onclick="deleteRecordFromModal()">이 기록 삭제하기</button>
+    </div>
+  </div>
+
   <script>
-    window.addEventListener('error', function(ev) {
-      var b = document.getElementById('errBanner');
-      if (!b) {
-        b = document.createElement('div'); b.id = 'errBanner';
-        b.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:100000;background:#b91c1c;color:#fff;font-size:11px;padding:6px 10px;word-break:break-all;';
-        document.body.appendChild(b);
-      }
-      b.textContent = '오류: ' + (ev.message || '') + ' (줄 ' + (ev.lineno || '?') + ')';
-    });
-  </script>
-  <script>
-    function switchView(type) {
-      document.getElementById('homeView').classList.add('hidden');
-      if (type === 'work') {
-        document.getElementById('workView').classList.remove('hidden');
-        document.getElementById('scheduleView').classList.add('hidden');
-        initWorkApp();
-      } else {
-        document.getElementById('workView').classList.add('hidden');
-        document.getElementById('scheduleView').classList.remove('hidden');
-        initScheduleApp();
-      }
-    }
+    const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbyh9gdWQkfuQ_Fw1ciegD_69O0aodwCIr0wmZtUNOrX19zaLAuOrebk-RsysE0zaxlckA/exec";
 
-    function localToday() {
-      var n = new Date();
-      return n.getFullYear() + '-' + String(n.getMonth() + 1).padStart(2, '0') + '-' + String(n.getDate()).padStart(2, '0');
-    }
+    var currentEditRow = null;
+    var currentEditBossName = null;
+    var loggedInUser = "";
+    var loggedInRole = "";
+    var loggedInId = "";
+    var loggedInPw = "";
+    var rawDataCache = { records: [], monthlySummary: {} };
+    
+    var isFirstLoad = true;
 
-    function normDate(dateStr) {
-      var p = parseLocalDate(dateStr);
-      return p ? (p.y + '-' + String(p.m).padStart(2, '0') + '-' + String(p.d).padStart(2, '0')) : String(dateStr || '');
-    }
+    function switchView(viewName) {
+      document.getElementById('home-view').style.display = 'none';
+      document.getElementById('staff-view').style.display = 'none';
+      document.getElementById('admin-view').style.display = 'none';
 
-    function fmtKorDate(dateStr) {
-      var p = parseLocalDate(dateStr);
-      if (!p) return String(dateStr || '');
-      var dow = ['일','월','화','수','목','금','토'][new Date(p.y, p.m - 1, p.d).getDay()];
-      return p.y + '년 ' + String(p.m).padStart(2, '0') + '월 ' + String(p.d).padStart(2, '0') + '일(' + dow + ')';
-    }
-
-    function goHome() {
-      document.getElementById('homeView').classList.remove('hidden');
-      document.getElementById('workView').classList.add('hidden');
-      document.getElementById('scheduleView').classList.add('hidden');
-    }
-
-    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwHS4aeS89eIAofGqvslC8tD8TWJMiDB6Z7vhLGxiIsJdVqAJ1XMXDzAmkfV8wdihDLXA/exec';
-    let records = [];
-    let curY = new Date().getFullYear(), curM = new Date().getMonth() + 1;
-    let workInitialized = false;
-    const openWorkers = new Set();
-
-    document.addEventListener('click', function(e) {
-      var t = e.target;
-      if (!t || !t.closest) return;
-      var ed = t.closest('[data-rec-edit]');
-      if (ed) { e.preventDefault(); openEditModal(ed.getAttribute('data-rec-edit')); return; }
-      var dl = t.closest('[data-rec-del]');
-      if (dl) {
-        e.preventDefault();
-        var id = dl.getAttribute('data-rec-del');
-        if (dl.getAttribute('data-armed') === '1') {
-          records = records.filter(function(r){ return String(r.id) !== String(id); });
-          sendDataToSheet({ action: 'delete', id: id });
-          renderWork();
-        } else {
-          dl.setAttribute('data-armed', '1');
-          dl.textContent = '한 번 더';
-          dl.style.background = '#b91c1c'; dl.style.color = '#fff';
-          setTimeout(function(){ renderWork(); }, 3000);
-        }
-      }
-    });
-
-    async function initWorkApp() {
-      if (!workInitialized) {
-        setMonthPickerValue(curY, curM);
-        setupWorkEventListeners();
-        workInitialized = true;
-      }
-      await fetchRecordsFromSheet();
-    }
-
-    function setMonthPickerValue(y, m) {
-      document.getElementById('monthPicker').value = `${y}-${String(m).padStart(2, '0')}`;
-    }
-
-    async function fetchRecordsFromSheet() {
-      try {
-        const res = await fetch(SCRIPT_URL + '?t=' + Date.now());
-        records = await res.json();
-        renderWork();
-      } catch (e) { console.error(e); }
-    }
-
-    async function sendDataToSheet(payload) {
-      try {
-        await fetch(SCRIPT_URL, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(payload) });
-      } catch (e) { console.error(e); }
-    }
-
-    function parseLocalDate(dateStr) {
-      if (!dateStr) return null;
-      var s = String(dateStr).trim();
-      var mm = s.match(/^[A-Za-z]{3}\s+([A-Za-z]{3})\s+(\d{1,2})\s+(\d{4})/);
-      if (mm) {
-        var mi = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'].indexOf(mm[1]);
-        if (mi >= 0) return { y: parseInt(mm[3], 10), m: mi + 1, d: parseInt(mm[2], 10) };
-      }
-      if (s.includes('T') || s.includes('Z')) {
-        var d = new Date(s);
-        if (!isNaN(d.getTime())) {
-          return { y: d.getFullYear(), m: d.getMonth() + 1, d: d.getDate() };
-        }
-      }
-      var parts = s.split('T')[0].split('-');
-      if (parts.length >= 3) {
-        return { y: parseInt(parts[0], 10), m: parseInt(parts[1], 10), d: parseInt(parts[2], 10) };
-      }
-      return null;
-    }
-
-    function renderWork() {
-      const [y, m] = document.getElementById('monthPicker').value.split('-').map(Number);
-      curY = y; curM = m;
-      const monthly = records.filter(r => {
-        var p = parseLocalDate(r.date);
-        return p && p.y === y && p.m === m;
-      });
-
-      const filterEl = document.getElementById('workerFilter');
-      const curSel = filterEl.value;
-      const workers = [...new Set(records.map(r => r.workerName))].filter(Boolean).sort();
-      filterEl.innerHTML = `<option value="ALL">전체 보기</option>`;
-      workers.forEach(w => {
-        const opt = document.createElement('option');
-        opt.value = w; opt.textContent = w;
-        if (w === curSel) opt.selected = true;
-        filterEl.appendChild(opt);
-      });
-
-      const filtered = filterEl.value === 'ALL' ? monthly : monthly.filter(r => r.workerName === filterEl.value);
-      renderWorkerBreakdown(monthly);
-      renderCalendar(y, m, filtered);
-    }
-
-    function renderWorkerBreakdown(monthly) {
-      const container = document.getElementById('workerBreakdownContainer');
-      container.innerHTML = '';
-      const map = {};
-      monthly.forEach(r => {
-        const name = r.workerName || '미지정';
-        if (!map[name]) map[name] = { totalHours: 0, overtime: 0, holiday: 0, night: 0, leave: 0, recs: [] };
-        map[name].recs.push(r);
-        const hrs = parseFloat(r.hours) || 0;
-        if (['연장근무', '휴일특근', '야간근무'].includes(r.category)) map[name].totalHours += hrs;
-        if (r.category === '연장근무') map[name].overtime += hrs;
-        if (r.category === '휴일특근') map[name].holiday += hrs;
-        if (r.category === '야간근무') map[name].night += hrs;
-        if (['연차', '반차', '조퇴'].includes(r.category)) map[name].leave += 1;
-      });
-
-      const names = Object.keys(map).sort();
-      if (names.length === 0) {
-        container.innerHTML = `<p class="text-xs text-slate-400 col-span-full py-2">등록된 내역이 없습니다.</p>`;
-        return;
-      }
-      names.forEach(name => {
-        const d = map[name];
-        const card = document.createElement('div');
-        card.className = 'bg-slate-50 dark:bg-slate-700/50 border dark:border-slate-700 rounded-lg p-2.5';
-        card.innerHTML = `
-          <div class="flex justify-between mb-1 text-xs font-bold"><span>${name}</span><span class="text-indigo-600 dark:text-indigo-400">총 ${d.totalHours}시간</span></div>
-          <div class="grid grid-cols-4 text-center text-[10px] bg-white dark:bg-slate-800 p-1 rounded border dark:border-slate-700 text-slate-600 dark:text-slate-300">
-            <div>연장<br><b>${d.overtime}h</b></div><div>특근<br><b>${d.holiday}h</b></div><div>야간<br><b>${d.night}h</b></div><div>휴가<br><b>${d.leave}회</b></div>
-          </div>`;
-        // 내역 목록 (수정/삭제 버튼)
-        const det = document.createElement('details');
-        det.className = 'mt-2';
-        det.open = openWorkers.has(name);
-        det.addEventListener('toggle', () => { if (det.open) openWorkers.add(name); else openWorkers.delete(name); });
-        const sum = document.createElement('summary');
-        sum.className = 'text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 cursor-pointer py-1';
-        sum.textContent = `내역 보기·수정·삭제 (${d.recs.length}건)`;
-        det.appendChild(sum);
-        d.recs.slice().sort((a, b) => {
-          const pa = parseLocalDate(a.date) || {d: 0}, pb = parseLocalDate(b.date) || {d: 0};
-          return pa.d - pb.d;
-        }).forEach(r => {
-          const p = parseLocalDate(r.date);
-          const row = document.createElement('div');
-          row.className = 'flex items-center justify-between gap-2 py-1.5 border-t dark:border-slate-700 text-[11px]';
-          row.innerHTML = `
-            <div class="min-w-0 flex-1">
-              <div class="font-semibold">${p ? p.m + '/' + p.d : ''} ${r.category} ${r.hours}h</div>
-              ${r.memo ? `<div class="text-slate-500 dark:text-slate-400 truncate">${r.memo}</div>` : ''}
-            </div>
-            <button type="button" data-rec-edit="${r.id}" class="px-3 py-2 text-xs font-semibold rounded-lg bg-indigo-50 text-indigo-700 dark:bg-indigo-900/40 dark:text-indigo-300 shrink-0">수정</button>
-            <button type="button" data-rec-del="${r.id}" class="px-3 py-2 text-xs font-semibold rounded-lg bg-red-50 text-red-600 dark:bg-red-900/30 dark:text-red-300 shrink-0">삭제</button>`;
-          det.appendChild(row);
-        });
-        card.appendChild(det);
-        container.appendChild(card);
-      });
-    }
-
-    function renderCalendar(y, m, monthly) {
-      const grid = document.getElementById('calendarGrid');
-      grid.innerHTML = '';
-      const first = new Date(y, m - 1, 1).getDay();
-      const last = new Date(y, m, 0).getDate();
-      const byDay = {};
-      monthly.forEach(r => {
-        var p = parseLocalDate(r.date);
-        if (p) {
-          if (!byDay[p.d]) byDay[p.d] = [];
-          byDay[p.d].push(r);
-        }
-      });
-
-      for (let i = 0; i < first; i++) grid.appendChild(document.createElement('div'));
-
-      const today = new Date();
-      const isCur = today.getFullYear() === y && (today.getMonth() + 1) === m;
-      const holMap = getHolidaysOfYear(y);
-
-      for (let d = 1; d <= last; d++) {
-        const cell = document.createElement('div');
-        const isT = isCur && today.getDate() === d;
-        const dStr = `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-        const holName = holMap[dStr] || '';
-        const dow = new Date(y, m - 1, d).getDay();
-        const isRed = holName !== '' || dow === 0;
-        const numColor = isT ? 'bg-indigo-600 text-white px-1.5 rounded-full' : (isRed ? 'text-red-500' : (dow === 6 ? 'text-blue-500' : ''));
-        const cellBg = isT ? 'bg-indigo-50/30 dark:bg-indigo-950/30 border-indigo-300 dark:border-indigo-700 ring-1 ring-indigo-200'
-          : (holName ? 'bg-red-50 dark:bg-red-950/30 border-red-200 dark:border-red-900' : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700');
-        cell.className = `min-w-0 min-h-[78px] rounded-lg p-0.5 sm:p-1 border flex flex-col justify-start ${cellBg}`;
-        cell.innerHTML = `
-          <div class="flex justify-between items-center mb-0.5 px-0.5">
-            <span class="text-[11px] sm:text-xs font-bold ${numColor}">${d}</span>
-            <button type="button" onclick="openAddModal('${dStr}')" class="text-slate-300 hover:text-indigo-600 text-[11px]"><i class="fa-solid fa-plus"></i></button>
-          </div>
-          ${holName ? `<span class="block px-0.5 mb-0.5 text-[8px] sm:text-[10px] font-bold leading-[1.1] text-red-500 dark:text-red-400 break-all">${holName}</span>` : ''}
-          <div class="space-y-0.5"></div>`;
+      if (viewName === 'home') {
+        document.getElementById('home-view').style.display = 'block';
+      } else if (viewName === 'staff') {
+        document.getElementById('staff-view').style.display = 'block';
+        document.getElementById('name').focus();
+      } else if (viewName === 'admin') {
+        document.getElementById('admin-view').style.display = 'block';
+        document.getElementById('admin-title').innerText = '👑 ' + loggedInUser + ' 현황';
         
-        const shortCatMap = {
-          '연장근무': '연근',
-          '휴일특근': '특근',
-          '야간근무': '야간',
-          '연차': '연차',
-          '반차': '반차',
-          '조퇴': '조퇴'
-        };
-        const badgeStyleMap = {
-          '연장근무': 'bg-indigo-50 text-indigo-800 border-indigo-200 dark:bg-indigo-900/50 dark:text-indigo-200 dark:border-indigo-700',
-          '휴일특근': 'bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-900/50 dark:text-amber-200 dark:border-amber-700',
-          '야간근무': 'bg-purple-50 text-purple-800 border-purple-200 dark:bg-purple-900/50 dark:text-purple-200 dark:border-purple-700',
-          '연차': 'bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-900/50 dark:text-emerald-200 dark:border-emerald-700',
-          '반차': 'bg-teal-50 text-teal-800 border-teal-200 dark:bg-teal-900/50 dark:text-teal-200 dark:border-teal-700',
-          '조퇴': 'bg-rose-50 text-rose-800 border-rose-200 dark:bg-rose-900/50 dark:text-rose-200 dark:border-rose-700'
-        };
-
-        const content = cell.querySelector('div:last-child');
-        (byDay[d] || []).forEach(r => {
-          const badge = document.createElement('div');
-          badge.onclick = (e) => { e.stopPropagation(); openEditModal(r.id); };
-          const shortCat = shortCatMap[r.category] || r.category;
-          const colorCls = badgeStyleMap[r.category] || 'bg-slate-50 text-slate-800 border-slate-200 dark:bg-slate-700 dark:text-slate-100 dark:border-slate-600';
-          badge.className = `leading-none rounded border cursor-pointer flex flex-col items-center text-center overflow-hidden ${colorCls}`;
-          badge.innerHTML = `<span class="w-full px-px pt-0.5 text-[10px] sm:text-xs font-bold leading-[1.15] break-all">${r.workerName}</span><span class="w-full py-0.5 text-[9px] sm:text-[10px] font-extrabold leading-none border-t border-current/20 bg-white/50 dark:bg-black/20">${shortCat}</span>`;
-          badge.title = `${r.workerName} (${r.category} ${r.hours}h)`;
-          content.appendChild(badge);
-        });
-        grid.appendChild(cell);
+        isFirstLoad = true;
+        loadData();
       }
     }
 
-    function setupWorkEventListeners() {
-      document.getElementById('monthPicker').onchange = renderWork;
-      document.getElementById('workerFilter').onchange = renderWork;
-      document.getElementById('prevMonthBtn').onclick = () => { curM--; if(curM<1){curM=12;curY--;} setMonthPickerValue(curY,curM); renderWork(); };
-      document.getElementById('nextMonthBtn').onclick = () => { curM++; if(curM>12){curM=1;curY++;} setMonthPickerValue(curY,curM); renderWork(); };
-      document.getElementById('todayBtn').onclick = () => { const now=new Date(); curY=now.getFullYear(); curM=now.getMonth()+1; setMonthPickerValue(curY,curM); renderWork(); };
-      
-      document.getElementById('openAddModalBtn').onclick = () => { document.getElementById('recordForm').reset(); document.getElementById('recordId').value=''; document.getElementById('inputDate').value = localToday(); document.getElementById('inputHours').value='2.5'; document.getElementById('inputMemo').value = '생산-Line 설비 유지 관리'; document.getElementById('modalTitle').textContent = '내역 등록'; document.getElementById('entryModal').classList.remove('hidden'); document.getElementById('deleteModalBtn').classList.add('hidden'); };
-      document.getElementById('closeModalBtn').onclick = document.getElementById('cancelModalBtn').onclick = () => document.getElementById('entryModal').classList.add('hidden');
-      
-      document.getElementById('inputCategory').onchange = (e) => {
-        if(e.target.value==='연차') document.getElementById('inputHours').value='8';
-        else if(e.target.value==='반차') document.getElementById('inputHours').value='4';
-        else if(e.target.value==='조퇴') document.getElementById('inputHours').value='2';
-      };
+    function openLoginModal() {
+      document.getElementById('login-modal').style.display = 'flex';
+      document.getElementById('login-id').focus();
+    }
+    function closeLoginModal() {
+      document.getElementById('login-modal').style.display = 'none';
+      document.getElementById('login-id').value = '';
+      document.getElementById('admin-pw').value = '';
+    }
 
-      document.getElementById('deleteModalBtn').onclick = async () => {
-        const id = document.getElementById('recordId').value;
-        const dbtn = document.getElementById('deleteModalBtn');
-        if (dbtn.dataset.armed !== '1') {
-          dbtn.dataset.armed = '1'; dbtn.textContent = '한 번 더 누르면 삭제';
-          setTimeout(function(){ dbtn.dataset.armed = ''; dbtn.textContent = '삭제'; }, 3000);
+    function openPwModal() { document.getElementById('pw-modal').style.display = 'flex'; document.getElementById('current-pw').focus(); }
+    function closePwModal() { document.getElementById('pw-modal').style.display = 'none'; document.getElementById('current-pw').value = ''; document.getElementById('new-pw').value = ''; }
+
+    function openLogModal() {
+      document.getElementById('log-modal').style.display = 'flex';
+      var isMaster = (loggedInRole === 'master');
+      document.getElementById('log-action-th').style.display = isMaster ? 'table-cell' : 'none';
+      document.getElementById('btn-clear-all-logs').style.display = isMaster ? 'block' : 'none';
+
+      fetch(WEB_APP_URL + '?action=getLogs')
+      .then(res => res.json())
+      .then(data => {
+        var logs = data.logs || [];
+        var logTbody = document.getElementById('log-list');
+        logTbody.innerHTML = '';
+        if (logs.length === 0) {
+          var colspanNum = isMaster ? 4 : 3;
+          logTbody.innerHTML = '<tr><td colspan="' + colspanNum + '">기록된 접속 로그가 없습니다.</td></tr>';
           return;
         }
-        dbtn.dataset.armed = ''; dbtn.textContent = '삭제';
-        {
-          records = records.filter(r => r.id.toString() !== id.toString());
-          await sendDataToSheet({ action: 'delete', id });
-          document.getElementById('entryModal').classList.add('hidden');
-          renderWork();
-        }
-      };
-
-      document.getElementById('recordForm').onsubmit = async (e) => {
-        e.preventDefault();
-        const id = document.getElementById('recordId').value;
-        const date = document.getElementById('inputDate').value;
-        const workerName = document.getElementById('inputWorker').value.trim();
-        const category = document.getElementById('inputCategory').value;
-        const hours = parseFloat(document.getElementById('inputHours').value);
-        const memo = document.getElementById('inputMemo').value.trim();
-
-        if(id) {
-          const idx = records.findIndex(r => r.id.toString() === id.toString());
-          if(idx !== -1) records[idx] = { id, date, workerName, category, hours, memo };
-          await sendDataToSheet({ action: 'update', id, date, workerName, category, hours, memo });
-        } else {
-          const newRec = { id: Date.now().toString(), date, workerName, category, hours, memo };
-          records.push(newRec);
-          await sendDataToSheet({ action: 'insert', ...newRec });
-        }
-        document.getElementById('entryModal').classList.add('hidden');
-        renderWork();
-      };
-
-    }
-
-    function openAddModal(dateStr) {
-      document.getElementById('recordForm').reset();
-      document.getElementById('recordId').value = '';
-      document.getElementById('inputDate').value = dateStr;
-      document.getElementById('modalTitle').textContent = '내역 등록';
-      document.getElementById('inputHours').value = '2.5';
-      document.getElementById('inputMemo').value = '생산-Line 설비 유지 관리';
-      document.getElementById('entryModal').classList.remove('hidden');
-      document.getElementById('deleteModalBtn').classList.add('hidden');
-    }
-
-    function openEditModal(id) {
-      const r = records.find(item => item.id.toString() === id.toString());
-      if(!r) return;
-      document.getElementById('recordId').value = r.id;
-      var pd = parseLocalDate(r.date);
-      document.getElementById('inputDate').value = pd ? `${pd.y}-${String(pd.m).padStart(2,'0')}-${String(pd.d).padStart(2,'0')}` : '';
-      document.getElementById('modalTitle').textContent = '내역 수정';
-      document.getElementById('inputWorker').value = r.workerName;
-      document.getElementById('inputCategory').value = r.category;
-      document.getElementById('inputHours').value = r.hours;
-      document.getElementById('inputMemo').value = r.memo || '';
-      document.getElementById('entryModal').classList.remove('hidden');
-      document.getElementById('deleteModalBtn').classList.remove('hidden');
-    }
-
-    // --- 2. 업무 일지 로직 ---
-    let schedInitialized = false;
-    let scheduleList = [];
-
-    async function initScheduleApp() {
-      if (!schedInitialized) {
-        setupScheduleEventListeners();
-        schedInitialized = true;
-      }
-      await fetchScheduleFromSheet();
-    }
-
-    async function fetchScheduleFromSheet() {
-      try {
-        const res = await fetch(SCRIPT_URL + '?type=schedule&t=' + Date.now());
-        var data = await res.json();
-        if (Array.isArray(data)) {
-          scheduleList = data.filter(function(it){ return it && it.facility !== undefined; });
-          // 새 스크립트는 항목마다 materials 칸을 함께 보내 줌 (옛 스크립트는 없음)
-          if (scheduleList.length > 0) schedBackendHasMaterials = ('materials' in scheduleList[0]);
-          var note = document.getElementById('schedBackendNote');
-          if (note) note.style.display = (schedBackendHasMaterials === false) ? 'block' : 'none';
-        }
-      } catch (e) {
-        console.error(e);
-      }
-      renderSchedGrid();
-    }
-
-    // 시트로 전송하고 서버 응답을 돌려줌 (응답을 못 읽는 환경이면 null — 요청 자체는 이미 전송됨)
-    async function saveScheduleRowToSheet(payload) {
-      try {
-        const res = await fetch(SCRIPT_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(payload) });
-        try { return await res.json(); } catch (e) { return null; }
-      } catch (e) { console.error(e); return null; }
-    }
-
-    function getHolidaysOfYear(year) {
-      var hMap = {};
-      var fixed = {
-        '01-01': '신정',
-        '03-01': '삼일절',
-        '05-05': '어린이날',
-        '06-06': '현충일',
-        '08-15': '광복절',
-        '10-03': '개천절',
-        '10-09': '한글날',
-        '12-25': '성탄절'
-      };
-      for (var md in fixed) {
-        hMap[year + '-' + md] = fixed[md];
-      }
-      // 2026년부터 법정공휴일로 지정된 노동절(5/1), 제헌절(7/17)
-      if (year >= 2026) {
-        hMap[year + '-05-01'] = '노동절';
-        hMap[year + '-07-17'] = '제헌절';
-      }
-
-      // 음력 명절(설날 연휴, 추석 연휴) 및 부처님오신날 양력 변환 테이블 (2024~2030년)
-      var lunarTable = {
-        2024: { seol: '2024-02-10', chuseok: '2024-09-17', buddha: '2024-05-15' },
-        2025: { seol: '2025-01-29', chuseok: '2025-10-06', buddha: '2025-05-05' },
-        2026: { seol: '2026-02-17', chuseok: '2026-09-25', buddha: '2026-05-24' },
-        2027: { seol: '2027-02-07', chuseok: '2027-09-15', buddha: '2027-05-13' },
-        2028: { seol: '2028-01-27', chuseok: '2028-10-03', buddha: '2028-05-02' },
-        2029: { seol: '2029-02-13', chuseok: '2029-09-22', buddha: '2029-05-20' },
-        2030: { seol: '2030-02-03', chuseok: '2030-09-12', buddha: '2030-05-09' }
-      };
-
-      function toKey(dt) {
-        return dt.getFullYear() + '-' + String(dt.getMonth() + 1).padStart(2, '0') + '-' + String(dt.getDate()).padStart(2, '0');
-      }
-      function addDays(dateStr, offset) {
-        var p = dateStr.split('-').map(Number);
-        var dt = new Date(p[0], p[1] - 1, p[2] + offset);
-        return toKey(dt);
-      }
-      function getDow(dateStr) {
-        var p = dateStr.split('-').map(Number);
-        return new Date(p[0], p[1] - 1, p[2]).getDay();
-      }
-      function addSubstituteHoliday(targetDateStr, label) {
-        var cur = addDays(targetDateStr, 1);
-        while (getDow(cur) === 0 || getDow(cur) === 6 || hMap[cur]) {
-          cur = addDays(cur, 1);
-        }
-        if (cur.indexOf(year + '-') === 0) {
-          hMap[cur] = label || '대체공휴일';
-        }
-      }
-
-      var lt = lunarTable[year];
-      var seolDays = [];
-      var chuseokDays = [];
-      if (lt) {
-        // 설날 전날, 당일, 다음날
-        var sPrev = addDays(lt.seol, -1);
-        var sNext = addDays(lt.seol, 1);
-        if (sPrev.indexOf(year + '-') === 0) { hMap[sPrev] = '설날 연휴'; seolDays.push(sPrev); }
-        hMap[lt.seol] = '설날'; seolDays.push(lt.seol);
-        if (sNext.indexOf(year + '-') === 0) { hMap[sNext] = '설날 연휴'; seolDays.push(sNext); }
-
-        // 추석 전날, 당일, 다음날
-        var cPrev = addDays(lt.chuseok, -1);
-        var cNext = addDays(lt.chuseok, 1);
-        if (cPrev.indexOf(year + '-') === 0) { hMap[cPrev] = '추석 연휴'; chuseokDays.push(cPrev); }
-        hMap[lt.chuseok] = '추석'; chuseokDays.push(lt.chuseok);
-        if (cNext.indexOf(year + '-') === 0) { hMap[cNext] = '추석 연휴'; chuseokDays.push(cNext); }
-
-        // 부처님오신날 (기존 공휴일과 겹치면 괄호 병기)
-        if (hMap[lt.buddha]) {
-          hMap[lt.buddha] = hMap[lt.buddha] + '·부처님오신날';
-        } else {
-          hMap[lt.buddha] = '부처님오신날';
-        }
-      }
-
-      // 1) 설날·추석 연휴 대체공휴일: 연휴 중 일요일이 포함되거나 다른 공휴일과 겹칠 때
-      var needSeolSub = seolDays.some(function(d) { return getDow(d) === 0; });
-      if (needSeolSub && seolDays.length > 0) {
-        addSubstituteHoliday(seolDays[seolDays.length - 1], '대체공휴일(설날)');
-      }
-      var needChuseokSub = chuseokDays.some(function(d) {
-        return getDow(d) === 0 || d === year + '-10-03' || d === year + '-10-09';
-      });
-      if (needChuseokSub && chuseokDays.length > 0) {
-        addSubstituteHoliday(chuseokDays[chuseokDays.length - 1], '대체공휴일(추석)');
-      }
-
-      // 2) 일반 공휴일(삼일절, 어린이날, 부처님오신날, 광복절, 개천절, 한글날, 성탄절) 토·일요일/중복 대체공휴일
-      var subTargets = ['03-01', '05-05', '08-15', '10-03', '10-09', '12-25'];
-      if (year >= 2026) subTargets.push('05-01');
-      subTargets.forEach(function(md) {
-        var dStr = year + '-' + md;
-        var dow = getDow(dStr);
-        var isDupWithLunar = lt && (dStr === lt.buddha || seolDays.indexOf(dStr) !== -1 || chuseokDays.indexOf(dStr) !== -1);
-        if (dow === 0 || dow === 6 || isDupWithLunar) {
-          addSubstituteHoliday(dStr, '대체공휴일');
-        }
-      });
-      if (lt) {
-        var bDow = getDow(lt.buddha);
-        if ((bDow === 0 || bDow === 6) && lt.buddha !== year + '-05-05') {
-          addSubstituteHoliday(lt.buddha, '대체공휴일');
-        }
-      }
-
-      // 연도별 확정 임시공휴일 반영
-      var tempHolidays = {
-        '2024-10-01': '임시공휴일',
-        '2025-01-27': '임시공휴일',
-        '2026-06-03': '지방선거일'
-      };
-      for (var tk in tempHolidays) {
-        if (tk.indexOf(year + '-') === 0 && !hMap[tk]) {
-          hMap[tk] = tempHolidays[tk];
-        }
-      }
-
-      return hMap;
-    }
-
-    var dNow = new Date();
-    var todayKey = dNow.getFullYear() + '-' + String(dNow.getMonth() + 1).padStart(2, '0') + '-' + String(dNow.getDate()).padStart(2, '0');
-    var vy = dNow.getFullYear(), vm = dNow.getMonth();
-
-    function renderSchedGrid(){
-      var yEl = document.getElementById('y'), mEl = document.getElementById('m');
-      if (yEl) yEl.textContent = vy+'년';
-      if (mEl) mEl.textContent = (vm+1)+'월';
-
-      var grid = document.getElementById('schedGrid');
-      if (!grid) return;
-      grid.innerHTML = '';
-      
-      var first = new Date(vy, vm, 1).getDay();
-      var days = new Date(vy, vm + 1, 0).getDate();
-      var total = Math.ceil((first+days)/7)*7;
-      var holidayMap = getHolidaysOfYear(vy);
-      
-      var dateMap = {};
-      scheduleList.forEach(item => {
-        var p = parseLocalDate(item.date);
-        if (p) {
-          var k = `${p.y}-${String(p.m).padStart(2, '0')}-${String(p.d).padStart(2, '0')}`;
-          if (!dateMap[k]) dateMap[k] = [];
-          dateMap[k].push(item);
-        }
-      });
-
-      for(var i=0; i<total; i++){
-        var d = i - first + 1;
-        if(d < 1 || d > days){ 
-          var emptyDiv = document.createElement('div');
-          grid.appendChild(emptyDiv);
-          continue; 
-        }
-        
-        var k = vy + '-' + String(vm + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0');
-        var dayItems = dateMap[k] || [];
-        var displayTxt = dayItems.map(item => `[${item.facility}] ${item.memo}`).join(', ');
-
-        var holName = holidayMap[k] || '';
-        var isHol = ((i % 7 === 0) || holName !== '');
-
-        var b = document.createElement('div');
-        b.className = `sched-cell c${i%7} ${isHol?'hol':''} ${k===todayKey?'today':''} ${dayItems.length>0?'has':''} ${k===selectedSchedDate?'sel':''}`;
-        b.setAttribute('data-date', k);
-        b.innerHTML = `<div class="sched-top"><span class="sched-n">${d}</span>${holName?`<span class="sched-hn">${holName}</span>`:''}</div>${displayTxt?`<span class="sched-p">${displayTxt}</span>`:''}`;
-        
-        grid.appendChild(b);
-      }
-      renderSchedList(days, holidayMap, dateMap);
-      renderSchedDayPanel();
-    }
-
-    function renderSchedList(days, holidayMap, dateMap){
-      var L = document.getElementById('list'); 
-      if (!L) return;
-      L.innerHTML = '';
-      var fh = document.getElementById('fh');
-      if (fh) fh.textContent = (vm+1)+'월 업무 및 일정';
-      
-      var any = false;
-      for(var d=1; d<=days; d++){
-        var k = vy + '-' + String(vm + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0');
-        var holName = holidayMap[k] || '';
-        var dayItems = dateMap[k] || [];
-
-        if(dayItems.length > 0 || holName){
-          any = true;
-          var divLi = document.createElement('div'); 
-          divLi.className = `sched-li ${holName?'h':''}`;
-          
-          var nmHtml = '';
-          if (holName) {
-            nmHtml += `<div style="color: #f87171; font-weight: 600;">[${holName}]</div>`;
+        logs.forEach(function(l) {
+          var tr = document.createElement('tr');
+          var html = '<td style="font-size:10px;">' + l.time + '</td>' +
+                     '<td style="font-size:10px; color:#2b7a78;">' + l.type + '</td>' +
+                     '<td style="font-weight:bold; font-size:11px;">' + l.name + '</td>';
+          if (isMaster) {
+            html += '<td><button class="btn-action btn-del" onclick="deleteLog(' + l.row + ')">삭제</button></td>';
           }
-          dayItems.forEach(item => {
-            nmHtml += `<div><b>${item.facility}</b> ${item.memo}</div>`;
-            if (item.materials) nmHtml += `<div style="color:#fbbf24; font-size:11px;">필요 자재 및 공구: ${item.materials}</div>`;
-          });
-
-          divLi.innerHTML = `<span class="d">${d}일</span><span class="nm">${nmHtml}</span>`;
-          L.appendChild(divLi);
-        }
-      }
-      if(!any) L.innerHTML = `<p class="text-xs text-slate-500 py-1">작성된 업무 일지가 없습니다.</p>`;
-    }
-
-    // 업무일지 등록 모달 열기
-    function openNewSchedModal() {
-      var modal = document.getElementById('schedModal');
-      if (!modal) return;
-
-      var todayStr = localToday();
-      var pYearMonth = vy + '-' + String(vm + 1).padStart(2, '0');
-      if (todayStr.indexOf(pYearMonth) !== 0) todayStr = pYearMonth + '-01';
-
-      document.getElementById('inputSchedDate').value = todayStr;
-      document.getElementById('inputFacility').value = '';
-      document.getElementById('inputTaskMemo').value = '';
-      document.getElementById('inputMaterials').value = '';
-      resetSchedEditState();
-      updateMaterialsVisibility();
-      document.getElementById('schedModalMsg').textContent = '';
-
-      modal.style.display = 'block';         // 화면 안에서 펼침
-      try { modal.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {}
-      try { renderModalTaskList(); } catch (e) { console.error(e); }  // 목록 오류가 나도 모달은 열림
-    }
-
-    function updateMaterialsVisibility() {
-      var dv = document.getElementById('inputSchedDate').value;
-      var wrap = document.getElementById('schedMaterialsWrap');
-      if (!wrap) return;
-      wrap.style.display = 'block';   // 날짜와 상관없이 항상 표시
-    }
-    document.addEventListener('change', function(e) { if (e.target && e.target.id === 'inputSchedDate') updateMaterialsVisibility(); });
-    document.addEventListener('input',  function(e) { if (e.target && e.target.id === 'inputSchedDate') updateMaterialsVisibility(); });
-
-    var selectedSchedDate = null;
-
-    function renderSchedDayPanel() {
-      var panel = document.getElementById('schedDayPanel');
-      if (!panel) return;
-      var ym = vy + '-' + String(vm + 1).padStart(2, '0');
-      if (!selectedSchedDate || selectedSchedDate.indexOf(ym) !== 0) {   // 다른 달로 넘어가면 닫기
-        selectedSchedDate = null;
-        panel.style.display = 'none';
-        panel.innerHTML = '';
-        return;
-      }
-      var items = scheduleList.filter(function(t){ return normDate(t.date) === selectedSchedDate; });
-      var html = '<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">'
-        + '<h3 style="margin:0; font-size:13px; font-weight:800; color:#e2e8f0;">' + fmtKorDate(selectedSchedDate) + ' 업무 기록</h3>'
-        + '<button type="button" data-day-close="1" style="background:none; border:none; color:#9ca3af; font-size:18px; padding:2px 8px; cursor:pointer;">&times;</button></div>';
-      if (items.length === 0) {
-        html += '<p style="margin:0 0 8px; font-size:12px; color:#6b7280;">이 날짜에 등록된 업무 기록이 없습니다.</p>';
-      }
-      items.forEach(function(task) {
-        html += '<div style="background:#1f2937; border:1px solid #374151; border-radius:8px; padding:8px 10px; margin-bottom:6px; display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">'
-          + '<div style="overflow:hidden; min-width:0;">'
-          + '<span style="display:inline-block; background:#311042; color:#a5b4fc; font-size:11px; font-weight:bold; padding:2px 6px; border-radius:4px; border:1px solid #4c1d95; margin-bottom:3px;">' + task.facility + '</span>'
-          + '<p style="margin:0; font-size:12px; color:#e5e7eb; word-break:break-all; white-space:pre-wrap;">' + task.memo + '</p>'
-          + (task.materials ? '<p style="margin:4px 0 0; font-size:11px; color:#fbbf24; word-break:break-all; white-space:pre-wrap;">필요 자재 및 공구: ' + task.materials + '</p>' : '')
-          + '</div>'
-          + '<div style="display:flex; gap:6px; flex-shrink:0;">'
-          + '<button type="button" data-day-edit="' + task.id + '" style="background:#312e81; border:1px solid #4f46e5; border-radius:6px; color:#c7d2fe; cursor:pointer; padding:8px 10px; min-width:40px; min-height:36px; font-size:12px; font-weight:bold;">수정</button>'
-          + '<button type="button" data-day-del="' + task.id + '" style="background:none; border:1px solid #374151; border-radius:6px; color:#9ca3af; cursor:pointer; padding:8px 10px; min-width:40px; min-height:36px; font-size:12px; font-weight:bold;">삭제</button>'
-          + '</div></div>';
-      });
-      html += '<button type="button" data-day-add="1" style="width:100%; padding:10px; background:#4f46e5; color:#fff; border:0; border-radius:8px; font-size:13px; font-weight:bold; cursor:pointer;">+ 이 날짜에 업무 일지 추가</button>';
-      panel.innerHTML = html;
-      panel.style.display = 'block';
-    }
-
-    function selectSchedDate(dateStr) {
-      selectedSchedDate = dateStr;
-      renderSchedGrid();   // 선택 표시 + 패널 갱신
-      var panel = document.getElementById('schedDayPanel');
-      try { panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) {}
-    }
-
-    function openSchedFormForDate(dateStr) {
-      openNewSchedModal();
-      document.getElementById('inputSchedDate').value = dateStr;
-      updateMaterialsVisibility();
-    }
-
-    function closeSchedModal() {
-      var modal = document.getElementById('schedModal');
-      if (modal) modal.style.display = 'none';
-      resetSchedEditState();
-    }
-
-    var schedBackendHasMaterials = null;   // null=아직 모름, true/false=스크립트 새 버전 여부
-    var editingSchedId = null;
-    var editingSchedOrig = null;
-
-    function resetSchedEditState() {
-      editingSchedId = null; editingSchedOrig = null;
-      var t = document.getElementById('schedFormTitle'); if (t) t.textContent = '업무 일지 작성';
-      var l = document.getElementById('schedSaveLabel'); if (l) l.textContent = '저장하기';
-    }
-
-    function startEditSchedTask(id) {
-      var item = scheduleList.find(function(t){ return String(t.id) === String(id); });
-      var msg = document.getElementById('schedModalMsg');
-      if (!item) return;
-      if (String(id).indexOf('tmp-') === 0) {
-        msg.style.color = '#fbbf24'; msg.textContent = '저장 중인 항목이에요. 잠시 후 다시 눌러 주세요.';
-        return;
-      }
-      var pd = parseLocalDate(item.date);
-      document.getElementById('inputSchedDate').value = pd ? (pd.y + '-' + String(pd.m).padStart(2,'0') + '-' + String(pd.d).padStart(2,'0')) : '';
-      document.getElementById('inputFacility').value = item.facility || '';
-      document.getElementById('inputTaskMemo').value = item.memo || '';
-      document.getElementById('inputMaterials').value = item.materials || '';
-      editingSchedId = id;
-      editingSchedOrig = { date: normDate(item.date), facility: item.facility, memo: item.memo };
-      document.getElementById('schedFormTitle').textContent = '업무 일지 수정';
-      document.getElementById('schedSaveLabel').textContent = '수정 저장';
-      msg.style.color = '#fbbf24'; msg.textContent = '내용을 고치고 "수정 저장"을 누르세요.';
-      var modal = document.getElementById('schedModal');
-      try { modal.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {}
-    }
-
-    var schedSaving = false;
-    async function submitSchedTask() {
-      if (schedSaving) return;
-      var dateVal = document.getElementById('inputSchedDate').value;
-      var fac = document.getElementById('inputFacility').value.trim();
-      var tsk = document.getElementById('inputTaskMemo').value.trim();
-      updateMaterialsVisibility();
-      var mat = document.getElementById('inputMaterials').value.trim();
-      var msg = document.getElementById('schedModalMsg');
-      var btn = document.getElementById('addSchedTaskBtn');
-
-      if (!dateVal || !fac || !tsk) {
-        msg.style.color = '#f87171';
-        msg.textContent = '날짜, 설비명, 작업 내용을 모두 입력해 주세요.';
-        return;
-      }
-
-      schedSaving = true;
-      if (btn) btn.disabled = true;
-      msg.style.color = '#fbbf24';
-      msg.textContent = '저장 중...';
-
-      var wasEditing = (editingSchedId !== null);
-      var saveResult = null;
-      if (wasEditing) {
-        // 수정: 화면에 먼저 반영 후 시트에 전송
-        var eid = editingSchedId, orig = editingSchedOrig;
-        scheduleList = scheduleList.map(function(t){
-          return String(t.id) === String(eid) ? { id: t.id, date: dateVal, facility: fac, memo: tsk, materials: mat } : t;
+          tr.innerHTML = html;
+          logTbody.appendChild(tr);
         });
-        renderSchedGrid();
-        try { renderModalTaskList(); } catch (e) {}
-        saveResult = await saveScheduleRowToSheet({ action: 'schedule', subAction: 'update', id: eid, old: orig, date: dateVal, facility: fac, memo: tsk, materials: mat });
-        resetSchedEditState();
-      } else {
-        // 화면에 먼저 표시 (시트 반영 전 임시 항목)
-        scheduleList.push({ id: 'tmp-' + Date.now(), date: dateVal, facility: fac, memo: tsk, materials: mat });
-        renderSchedGrid();
-        try { renderModalTaskList(); } catch (e) {}
-        saveResult = await saveScheduleRowToSheet({ action: 'schedule', subAction: 'insert', date: dateVal, facility: fac, memo: tsk, materials: mat });
-      }
-
-      document.getElementById('inputFacility').value = '';
-      document.getElementById('inputTaskMemo').value = '';
-      document.getElementById('inputMaterials').value = '';
-
-      await fetchScheduleFromSheet();   // 시트 기준으로 다시 동기화
-      try { renderModalTaskList(); } catch (e) {}
-
-      var sameItems = scheduleList.filter(function(t){
-        return normDate(t.date) === dateVal && String(t.facility || '') === fac && String(t.memo || '') === tsk;
       });
-      var found = sameItems.length ? sameItems[sameItems.length - 1] : null;   // 같은 내용이 여러 개면 가장 최근 것
-      if (saveResult && saveResult.status === 'error') {
-        msg.style.color = '#f87171';
-        msg.textContent = '시트 저장 오류: ' + saveResult.message;
-      } else if (!found) {
-        msg.style.color = '#f87171';
-        msg.textContent = '시트에 저장되지 않았어요. 앱스스크립트 배포 상태를 확인해 주세요.' + (saveResult === null ? ' (시트 응답을 확인하지 못함)' : '');
-      } else if (mat !== '' && String(found.materials || '') !== mat) {
-        msg.style.color = '#f87171';
-        msg.textContent = '일지는 저장됐지만 필요 자재 및 공구는 시트에 저장되지 않았어요. 앱스스크립트를 "새 버전"으로 배포해 주세요.';
-      } else {
-        msg.style.color = '#34d399';
-        msg.textContent = wasEditing ? '수정 완료!' : '저장 완료!';
-      }
-      schedSaving = false;
-      if (btn) btn.disabled = false;
     }
+    function closeLogModal() { document.getElementById('log-modal').style.display = 'none'; }
 
-    function renderModalTaskList() {
-      var container = document.getElementById('facilityTaskList');
-      if (!container) return;
-      container.innerHTML = '';
-
-      var currentMonthTasks = scheduleList.filter(i => {
-        var sp = parseLocalDate(i.date);
-        return sp && sp.y === vy && sp.m === (vm + 1);
-      });
-
-      if (currentMonthTasks.length === 0) {
-        container.innerHTML = `<p style="font-size: 12px; color: #6b7280; text-align: center; margin: 6px 0;">이달에 등록된 작업이 없습니다.</p>`;
-        return;
-      }
-
-      currentMonthTasks.forEach(task => {
-        var div = document.createElement('div');
-        div.style.cssText = 'background: #1f2937; border: 1px solid #374151; border-radius: 8px; padding: 8px 10px; display: flex; justify-content: space-between; align-items: flex-start; gap: 8px;';
-        div.innerHTML = `
-          <div style="overflow: hidden;">
-            <div style="font-size: 11px; color: #94a3b8; margin-bottom: 2px;">${fmtKorDate(task.date)}</div>
-            <span style="display: inline-block; background: #311042; color: #a5b4fc; font-size: 11px; font-weight: bold; padding: 2px 6px; border-radius: 4px; border: 1px solid #4c1d95; margin-bottom: 3px;">${task.facility}</span>
-            <p style="margin: 0; font-size: 12px; color: #e5e7eb; word-break: break-all; white-space: pre-wrap;">${task.memo}</p>
-            ${task.materials ? `<p style="margin: 4px 0 0; font-size: 11px; color: #fbbf24; word-break: break-all; white-space: pre-wrap;">필요 자재 및 공구: ${task.materials}</p>` : ''}
-          </div>
-          <div style="display: flex; gap: 6px; flex-shrink: 0; align-items: flex-start;">
-            <button type="button" data-sched-edit="${task.id}" style="background: #312e81; border: 1px solid #4f46e5; border-radius: 6px; color: #c7d2fe; cursor: pointer; padding: 8px 10px; min-width: 40px; min-height: 36px; font-size: 12px; font-weight: bold;" title="수정">수정</button>
-            <button type="button" data-del-id="${task.id}" style="background: none; border: 1px solid transparent; border-radius: 6px; color: #9ca3af; cursor: pointer; padding: 8px 10px; min-width: 40px; min-height: 36px; flex-shrink: 0;" title="삭제"><i class="fa-solid fa-trash-can" style="font-size: 14px; pointer-events: none;"></i></button>
-          </div>
-        `;
-        container.appendChild(div);
+    function deleteLog(row) {
+      if (!confirm('이 접속 로그를 삭제하시겠습니까?')) return;
+      fetch(WEB_APP_URL, {
+        method: 'POST',
+        body: JSON.stringify({ action: 'deleteLog', row: row })
+      })
+      .then(res => res.json())
+      .then(res => {
+        alert(res.message);
+        if (res.success) openLogModal();
       });
     }
 
-    async function deleteSchedTask(id) {
-      if (editingSchedId !== null && String(editingSchedId) === String(id)) {
-        resetSchedEditState();
-        document.getElementById('inputFacility').value = ''; document.getElementById('inputTaskMemo').value = ''; document.getElementById('inputMaterials').value = '';
-      }
-      var item = scheduleList.find(function(t){ return String(t.id) === String(id); });
-      var msg = document.getElementById('schedModalMsg');
-      msg.style.color = '#fbbf24';
-      msg.textContent = '삭제 중...';
-
-      // 화면에서 먼저 제거
-      scheduleList = scheduleList.filter(function(t){ return String(t.id) !== String(id); });
-      renderSchedGrid();
-      try { renderModalTaskList(); } catch (e) {}
-
-      if (item && String(id).indexOf('tmp-') !== 0) {
-        await saveScheduleRowToSheet({ action: 'schedule', subAction: 'delete', id: id, date: normDate(item.date), facility: item.facility, memo: item.memo });
-      }
-      await fetchScheduleFromSheet();
-      try { renderModalTaskList(); } catch (e) {}
-      msg.style.color = '#34d399';
-      msg.textContent = '삭제 완료!';
+    function clearAllLogs() {
+      if (!confirm('경고: 모든 접속 로그 기록이 영구적으로 삭제됩니다. 정말 초기화하시겠습니까?')) return;
+      fetch(WEB_APP_URL, {
+        method: 'POST',
+        body: JSON.stringify({ action: 'clearAllLogs' })
+      })
+      .then(res => res.json())
+      .then(res => {
+        alert(res.message);
+        if (res.success) openLogModal();
+      });
     }
 
-    // 업무일지 버튼 클릭 처리 (document 위임: 화면이 다시 그려져도 항상 동작)
-    document.addEventListener('click', function(e) {
-      var t = e.target;
-      if (!t || !t.closest) return;
-      if (t.closest('[data-sched-open]')) { e.preventDefault(); openNewSchedModal(); return; }
-      var cell = t.closest('.sched-cell[data-date]');
-      if (cell) { e.preventDefault(); selectSchedDate(cell.getAttribute('data-date')); return; }
-      if (t.closest('[data-day-close]')) { e.preventDefault(); selectedSchedDate = null; renderSchedGrid(); return; }
-      if (t.closest('[data-day-add]')) { e.preventDefault(); openSchedFormForDate(selectedSchedDate); return; }
-      var de = t.closest('[data-day-edit]');
-      if (de) {
-        e.preventDefault();
-        var eid2 = de.getAttribute('data-day-edit');
-        var eit = scheduleList.find(function(x){ return String(x.id) === String(eid2); });
-        if (eit) {
-          var keepDate = selectedSchedDate;
-          openNewSchedModal();          // 입력칸을 열고
-          startEditSchedTask(eid2);     // 그 작업 내용으로 채움
+    function openEditLogModal() {
+      document.getElementById('edit-log-modal').style.display = 'flex';
+      var isMaster = (loggedInRole === 'master');
+      document.getElementById('edit-log-action-th').style.display = isMaster ? 'table-cell' : 'none';
+      document.getElementById('btn-clear-all-edit-logs').style.display = isMaster ? 'block' : 'none';
+
+      fetch(WEB_APP_URL + '?action=getEditLogs')
+      .then(res => res.json())
+      .then(data => {
+        var editLogs = data.editLogs || [];
+        var tbody = document.getElementById('edit-log-list');
+        tbody.innerHTML = '';
+        if (editLogs.length === 0) {
+          var colspanNum = isMaster ? 5 : 4;
+          tbody.innerHTML = '<tr><td colspan="' + colspanNum + '">기록된 수정/삭제 이력이 없습니다.</td></tr>';
+          return;
         }
-        return;
-      }
-      var dd = t.closest('[data-day-del]');
-      if (dd) {
-        e.preventDefault();
-        var did = dd.getAttribute('data-day-del');
-        if (dd.getAttribute('data-armed') === '1') {
-          deleteSchedTask(did);
+        editLogs.forEach(function(l) {
+          var tr = document.createElement('tr');
+          var badgeColor = l.actionType === '시간수정' ? '#f39c12' : ((l.actionType === '시급변경' || l.actionType.indexOf('급여') === 0) ? '#2980b9' : (l.actionType.indexOf('계정') === 0 ? '#8e44ad' : '#e74c3c'));
+          var html = '<td style="font-size:10px;">' + l.time + '</td>' +
+                     '<td style="font-weight:bold; font-size:11px;">' + l.adminName + '</td>' +
+                     '<td><span style="background-color:' + badgeColor + '; color:white; padding:2px 6px; border-radius:4px; font-size:9px;">' + l.actionType + '</span></td>' +
+                     '<td style="font-size:10px; text-align:left; padding-left:4px;" title="' + l.details + '"><b style="color:#2b7a78;">[' + l.targetInfo + ']</b><br><span style="color:#666; font-size:9px;">' + l.details + '</span></td>';
+          if (isMaster) {
+            html += '<td><button class="btn-action btn-del" onclick="deleteEditLog(' + l.row + ')">삭제</button></td>';
+          }
+          tr.innerHTML = html;
+          tbody.appendChild(tr);
+        });
+      });
+    }
+    function closeEditLogModal() { document.getElementById('edit-log-modal').style.display = 'none'; }
+
+    function deleteEditLog(row) {
+      if (!confirm('이 수정/삭제 이력을 삭제하시겠습니까?')) return;
+      fetch(WEB_APP_URL, {
+        method: 'POST',
+        body: JSON.stringify({ action: 'deleteEditLog', row: row })
+      })
+      .then(res => res.json())
+      .then(res => {
+        alert(res.message);
+        if (res.success) openEditLogModal();
+      });
+    }
+
+    function clearAllEditLogs() {
+      if (!confirm('경고: 모든 수정/삭제 이력이 영구적으로 삭제됩니다. 정말 초기화하시겠습니까?')) return;
+      fetch(WEB_APP_URL, {
+        method: 'POST',
+        body: JSON.stringify({ action: 'clearAllEditLogs' })
+      })
+      .then(res => res.json())
+      .then(res => {
+        alert(res.message);
+        if (res.success) openEditLogModal();
+      });
+    }
+
+    function openBossManageModal() {
+      document.getElementById('boss-manage-modal').style.display = 'flex';
+      loadBossList();
+    }
+    function closeBossManageModal() { document.getElementById('boss-manage-modal').style.display = 'none'; }
+
+    function acct(action, extra) {
+      var body = Object.assign({ action: action, authId: loggedInId, authPw: loggedInPw }, extra || {});
+      return fetch(WEB_APP_URL, { method: 'POST', body: JSON.stringify(body) }).then(function(r) { return r.json(); });
+    }
+    function mkBtn(cls, text, fn) {
+      var b = document.createElement('button');
+      b.className = 'btn-action ' + cls; b.textContent = text; b.onclick = fn;
+      return b;
+    }
+
+    function loadBossList() {
+      var tbody = document.getElementById('boss-list-tbody');
+      acct('listBosses').then(function(res) {
+        tbody.innerHTML = '';
+        if (!res.success) { tbody.innerHTML = '<tr><td colspan="2">' + esc(res.message) + '</td></tr>'; return; }
+        if (res.bosses.length === 0) { tbody.innerHTML = '<tr><td colspan="2">등록된 사장님이 없습니다.</td></tr>'; return; }
+        res.bosses.forEach(function(name) {
+          var isMe = (name === loggedInId);
+          var tr = document.createElement('tr');
+          tr.innerHTML = '<td style="font-weight:bold;">' + esc(name) + (isMe ? ' (나)' : '') + '</td><td class="action-cell" style="border-bottom:none;"></td>';
+          var cell = tr.lastChild;
+          cell.appendChild(mkBtn('btn-edit', '수정', function() { openEditBossModal(name); }));
+          if (!isMe) cell.appendChild(mkBtn('btn-del', '삭제', function() { deleteBoss(name); }));
+          tbody.appendChild(tr);
+        });
+      })
+      .catch(function() { tbody.innerHTML = '<tr><td colspan="2">불러오기 실패. 다시 시도해주세요.</td></tr>'; });
+    }
+
+    function openEditBossModal(name) {
+      currentEditBossName = name;
+      document.getElementById('edit-boss-target-label').innerText = '대상 사장님: ' + name;
+      document.getElementById('edit-boss-name-input').value = name;
+      document.getElementById('edit-boss-pw-input').value = '';
+      document.getElementById('edit-boss-modal').style.display = 'flex';
+    }
+    function closeEditBossModal() {
+      document.getElementById('edit-boss-modal').style.display = 'none';
+      currentEditBossName = null;
+    }
+
+    function saveEditedBoss() {
+      var target = currentEditBossName;
+      var newName = document.getElementById('edit-boss-name-input').value.trim();
+      var newPw = document.getElementById('edit-boss-pw-input').value.trim();
+      if (!newName) { alert('이름을 입력해주세요.'); return; }
+      acct('updateBoss', { targetName: target, newBossName: newName, newBossPw: newPw })
+      .then(function(res) {
+        alert(res.message);
+        if (!res.success) return;
+        if (target === loggedInId) {   // 내 계정을 바꾼 경우 로그인 정보 갱신
+          loggedInId = res.newName; loggedInUser = res.newName;
+          if (newPw) loggedInPw = newPw;
+          document.getElementById('admin-title').innerText = '👑 ' + loggedInUser + ' 현황';
+        }
+        closeEditBossModal();
+        loadBossList();
+      })
+      .catch(function() { alert('저장 중 오류가 발생했습니다.'); });
+    }
+
+    function addBoss() {
+      var name = document.getElementById('new-boss-name').value.trim();
+      var pw = document.getElementById('new-boss-pw').value.trim();
+      if (!name || !pw) { alert('이름과 비밀번호를 입력해주세요.'); return; }
+      acct('addBoss', { bossName: name, bossPw: pw })
+      .then(function(res) {
+        alert(res.message);
+        if (res.success) {
+          document.getElementById('new-boss-name').value = '';
+          document.getElementById('new-boss-pw').value = '';
+          loadBossList();
+        }
+      })
+      .catch(function() { alert('추가 중 오류가 발생했습니다.'); });
+    }
+
+    function deleteBoss(name) {
+      if (!confirm(name + ' 사장님 계정을 삭제하시겠습니까?')) return;
+      acct('deleteBoss', { bossName: name })
+      .then(function(res) { alert(res.message); if (res.success) loadBossList(); })
+      .catch(function() { alert('삭제 중 오류가 발생했습니다.'); });
+    }
+
+    function checkPassword() {
+      var loginId = document.getElementById('login-id').value.trim();
+      var pw = document.getElementById('admin-pw').value;
+
+      if (!loginId) { alert('이름을 입력해주세요.'); return; }
+
+      fetch(WEB_APP_URL, {
+        method: 'POST',
+        body: JSON.stringify({ action: 'verifyAdmin', loginId: loginId, password: pw })
+      })
+      .then(res => res.json())
+      .then(data => {
+        if (data.success) {
+          loggedInUser = data.name;
+          loggedInRole = data.role;
+          loggedInId = loginId;
+          loggedInPw = pw;
+          closeLoginModal();
+          switchView('admin');
         } else {
-          dd.setAttribute('data-armed', '1');
-          dd.style.cssText += ';background:#b91c1c;color:#fff;border-color:#ef4444;';
-          dd.textContent = '한 번 더';
-          setTimeout(function(){ try { renderSchedDayPanel(); } catch (er) {} }, 3000);
+          alert(data.message);
+          document.getElementById('admin-pw').value = '';
+          document.getElementById('admin-pw').focus();
         }
-        return;
-      }
-      var se = t.closest('[data-sched-edit]');
-      if (se) { e.preventDefault(); startEditSchedTask(se.getAttribute('data-sched-edit')); return; }
-      var del = t.closest('[data-del-id]');
-      if (del) {
-        e.preventDefault();
-        if (del.getAttribute('data-armed') === '1') {
-          deleteSchedTask(del.getAttribute('data-del-id'));
-        } else {
-          del.setAttribute('data-armed', '1');
-          del.style.cssText += ';background:#b91c1c;color:#fff;border-color:#ef4444;';
-          del.innerHTML = '<span style="font-size:12px;font-weight:bold;pointer-events:none;">삭제?</span>';
-          var m = document.getElementById('schedModalMsg');
-          if (m) { m.style.color = '#fbbf24'; m.textContent = '삭제하려면 빨간 버튼을 한 번 더 누르세요'; }
-          setTimeout(function(){ try { renderModalTaskList(); } catch (er) {} }, 3000);
-        }
-        return;
-      }
-      if (t.closest('[data-sched-close]')) { e.preventDefault(); closeSchedModal(); return; }
-      if (t.closest('#addSchedTaskBtn')) { e.preventDefault(); submitSchedTask(); return; }
-    });
-
-    function setupScheduleEventListeners() {
-      var prevBtn = document.getElementById('prev');
-      var nextBtn = document.getElementById('next');
-      var todayBtn = document.getElementById('today');
-
-      if (prevBtn) prevBtn.onclick = () => { vm--; if(vm<0){vm=11;vy--;} renderSchedGrid(); };
-      if (nextBtn) nextBtn.onclick = () => { vm++; if(vm>11){vm=0;vy++;} renderSchedGrid(); };
-      if (todayBtn) todayBtn.onclick = () => { 
-        var a = todayKey.split('-'); 
-        vy = +a[0]; vm = +a[1]-1; 
-        renderSchedGrid(); 
-      };
+      });
     }
+
+    function changePassword() {
+      var currentPw = document.getElementById('current-pw').value;
+      var newPw = document.getElementById('new-pw').value;
+      var targetId = (loggedInRole === 'master') ? 'admin' : loggedInUser;
+
+      fetch(WEB_APP_URL, {
+        method: 'POST',
+        body: JSON.stringify({ action: 'updatePassword', loginId: targetId, currentPw: currentPw, newPw: newPw })
+      })
+      .then(res => res.json())
+      .then(res => {
+        alert(res.message);
+        if (res.success) { loggedInPw = newPw.trim(); closePwModal(); }
+      });
+    }
+
+    function sendData(type) {
+      var nameInput = document.getElementById('name');
+      var name = nameInput.value.trim();
+      if (!name) { alert('이름을 입력해주세요.'); nameInput.focus(); return; }
+
+      var nowTime = new Date().toLocaleTimeString();
+      document.getElementById('message').innerHTML = '<span style="color:#2b7a78;">[' + nowTime + ']</span><br>' + name + '님 ' + type + ' 처리 중...';
+      nameInput.value = '';
+
+      fetch(WEB_APP_URL, {
+        method: 'POST',
+        body: JSON.stringify({ action: 'recordTime', name: name, type: type })
+      })
+      .then(res => res.json())
+      .then(res => {
+        document.getElementById('message').innerHTML = '<span style="color:#2b7a78;">' + res.message + '</span>';
+      });
+    }
+
+    function loadData() {
+      document.getElementById('update-time').innerText = '데이터 가져오는 중...';
+      fetch(WEB_APP_URL + '?action=getData')
+      .then(res => res.json())
+      .then(result => {
+        rawDataCache.records = result.records || [];
+        rawDataCache.monthlySummary = result.monthlySummary || {};
+        
+        initSummaryFilters();
+        initRecordFilters();
+        
+        renderSummary();
+        renderRecords();
+        loadWages(function() { initPayroll(); });
+
+        document.getElementById('update-time').innerText = '갱신 완료: ' + new Date().toLocaleTimeString();
+        isFirstLoad = false;
+      });
+    }
+
+    // 1. 월별 요약 필터 초기화 (2023년 ~ 현재 연도, 1월 ~ 12월 항상 고정)
+    function initSummaryFilters() {
+      var currentYear = new Date().getFullYear();
+      var ySelect = document.getElementById('summary-year-select');
+      var mSelect = document.getElementById('summary-month-select');
+      
+      // 연도 설정: 2023년 ~ 현재 연도
+      ySelect.innerHTML = '<option value="">년도 선택</option>';
+      for (var y = currentYear; y >= 2023; y--) {
+        ySelect.innerHTML += '<option value="' + y + '">' + y + '년</option>';
+      }
+
+      // 월 설정: 1월 ~ 12월
+      mSelect.innerHTML = '<option value="">월 선택</option>';
+      for (var m = 1; m <= 12; m++) {
+        var mStr = String(m).padStart(2, '0');
+        mSelect.innerHTML += '<option value="' + mStr + '">' + m + '월</option>';
+      }
+
+      // 최초 로드 시 현재 연도/월 자동 선택
+      if (isFirstLoad) {
+        var now = new Date();
+        ySelect.value = String(now.getFullYear());
+        mSelect.value = String(now.getMonth() + 1).padStart(2, '0');
+      }
+    }
+
+    function resetSummaryFilter() {
+      document.getElementById('summary-year-select').value = "";
+      document.getElementById('summary-month-select').value = "";
+      renderSummary();
+    }
+
+    function renderSummary() {
+      var summary = rawDataCache.monthlySummary;
+      var selYear = document.getElementById('summary-year-select').value;
+      var selMonth = document.getElementById('summary-month-select').value;
+      var summaryTbody = document.getElementById('summary-list');
+      summaryTbody.innerHTML = '';
+      var hasSummary = false;
+
+      for (var monthKey in summary) {
+        var parts = monthKey.split('-');
+        var y = parts[0];
+        var m = parts[1];
+
+        if (selYear && y !== selYear) continue;
+        if (selMonth && m !== selMonth) continue;
+
+        for (var name in summary[monthKey]) {
+          hasSummary = true;
+          var totalMins = summary[monthKey][name];
+          var totalStr = Math.floor(totalMins / 60) + "시간 " + (totalMins % 60) + "분";
+          var tr = document.createElement('tr');
+          tr.innerHTML = '<td>' + name + '</td><td style="font-weight:bold; color:#2b7a78;">' + totalStr + '</td>';
+          summaryTbody.appendChild(tr);
+        }
+      }
+      if (!hasSummary) summaryTbody.innerHTML = '<tr><td colspan="2">집계된 데이터가 없습니다.</td></tr>';
+    }
+
+    // 2. 날짜별 상세 기록 필터 초기화 (2023년~현재 연도, 1~12월, 1~31일 항상 고정)
+    function initRecordFilters() {
+      var currentYear = new Date().getFullYear();
+      var ySelect = document.getElementById('record-year-select');
+      var mSelect = document.getElementById('record-month-select');
+      var dSelect = document.getElementById('record-day-select');
+
+      // 연도 설정: 2023년 ~ 현재 연도
+      ySelect.innerHTML = '<option value="">년도 선택</option>';
+      for (var y = currentYear; y >= 2023; y--) {
+        ySelect.innerHTML += '<option value="' + y + '">' + y + '년</option>';
+      }
+
+      // 월 설정: 1월 ~ 12월
+      mSelect.innerHTML = '<option value="">월 선택</option>';
+      for (var m = 1; m <= 12; m++) {
+        var mStr = String(m).padStart(2, '0');
+        mSelect.innerHTML += '<option value="' + mStr + '">' + m + '월</option>';
+      }
+
+      // 일 설정: 1일 ~ 31일
+      dSelect.innerHTML = '<option value="">일 선택</option>';
+      for (var d = 1; d <= 31; d++) {
+        var dStr = String(d).padStart(2, '0');
+        dSelect.innerHTML += '<option value="' + dStr + '">' + d + '일</option>';
+      }
+
+      // 최초 로드 시 현재 연도/월/일 자동 선택
+      if (isFirstLoad) {
+        var now = new Date();
+        ySelect.value = String(now.getFullYear());
+        mSelect.value = String(now.getMonth() + 1).padStart(2, '0');
+        dSelect.value = String(now.getDate()).padStart(2, '0');
+      }
+    }
+
+    function resetRecordFilter() {
+      document.getElementById('record-year-select').value = "";
+      document.getElementById('record-month-select').value = "";
+      document.getElementById('record-day-select').value = "";
+      renderRecords();
+    }
+
+    function renderRecords() {
+      var records = rawDataCache.records;
+      var selYear = document.getElementById('record-year-select').value;
+      var selMonth = document.getElementById('record-month-select').value;
+      var selDay = document.getElementById('record-day-select').value;
+
+      var recordTbody = document.getElementById('record-list');
+      recordTbody.innerHTML = '';
+      
+      var filtered = records.filter(function(r) {
+        if (!r.date || r.date.length < 10) return false;
+        var y = r.date.substring(0, 4);
+        var m = r.date.substring(5, 7);
+        var d = r.date.substring(8, 10);
+
+        if (selYear && y !== selYear) return false;
+        if (selMonth && m !== selMonth) return false;
+        if (selDay && d !== selDay) return false;
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        recordTbody.innerHTML = '<tr><td colspan="5">등록된 기록이 없습니다.</td></tr>';
+      } else {
+        filtered.forEach(function(r) {
+          var tr = document.createElement('tr');
+          var workStr = r.workTimeStr === '근무 중' ? '근무 중' : (r.workTimeStr ? r.workTimeStr.replace(/\s*\d+초$/, '') : '-');
+          tr.innerHTML = '<td>' + r.name + '</td>' +
+                         '<td style="color:#2b7a78; font-size:10px;">' + (r.checkIn || '-') + '</td>' +
+                         '<td style="color:#e2584d; font-size:10px;">' + (r.checkOut || '-') + '</td>' +
+                         '<td style="font-weight:bold;">' + workStr + '</td>' +
+                         '<td class="action-cell"><button class="btn-action btn-edit" onclick="openEditModal(\'' + r.name + '\', \'' + r.date + '\', \'' + r.rawIn + '\', \'' + (r.rawOut || '') + '\', \'' + r.inRow + '\', \'' + (r.outRow || '') + '\')">수정</button></td>';
+          recordTbody.appendChild(tr);
+        });
+      }
+    }
+
+    function openEditModal(name, date, rawIn, rawOut, inRow, outRow) {
+      currentEditRow = { inRow: inRow, outRow: outRow, name: name };
+      document.getElementById('edit-info').innerText = name + ' (' + date + ')';
+      document.getElementById('edit-in-time').value = rawIn;
+      document.getElementById('edit-out-time').value = rawOut;
+      document.getElementById('edit-modal').style.display = 'flex';
+    }
+    function closeEditModal() { document.getElementById('edit-modal').style.display = 'none'; currentEditRow = null; }
+
+    function saveEditedTime() {
+      fetch(WEB_APP_URL, {
+        method: 'POST',
+        body: JSON.stringify({ 
+          action: 'updateRecord', 
+          inRow: currentEditRow.inRow, 
+          outRow: currentEditRow.outRow, 
+          name: currentEditRow.name, 
+          newIn: document.getElementById('edit-in-time').value.trim(), 
+          newOut: document.getElementById('edit-out-time').value.trim(),
+          adminName: loggedInUser
+        })
+      })
+      .then(res => res.json())
+      .then(res => { alert(res.message); if (res.success) { closeEditModal(); loadData(); } });
+    }
+
+    function deleteRecordFromModal() {
+      if (!currentEditRow || !confirm('정말 삭제하시겠습니까?')) return;
+      fetch(WEB_APP_URL, {
+        method: 'POST',
+        body: JSON.stringify({ 
+          action: 'deleteRecord', 
+          inRow: currentEditRow.inRow, 
+          outRow: currentEditRow.outRow,
+          adminName: loggedInUser
+        })
+      })
+      .then(res => res.json())
+      .then(res => { alert(res.message); if (res.success) { closeEditModal(); loadData(); } });
+    }
+
+    // ================= 급여 계산 =================
+    var wageCache = {};
+    var paySettings = { sunday: true, holidays: [] };
+    var payInited = false;
+    var PAY_LABEL = { day: '일급', week: '주급', month: '월급' };
+
+    function esc(s) {
+      return String(s).replace(/[&<>"']/g, function(c) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+      });
+    }
+    function pad2(n) { return String(n).padStart(2, '0'); }
+    function fmtDate(d) { return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+    function parseDate(s) { var p = s.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); }
+    function addDays(s, n) { var d = parseDate(s); d.setDate(d.getDate() + n); return fmtDate(d); }
+    function weekStartOf(s) { var d = parseDate(s); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return fmtDate(d); }
+    function diffDays(a, b) { return Math.round((parseDate(b) - parseDate(a)) / 86400000); }
+    function fmtWon(n) { return Math.round(n).toLocaleString('ko-KR') + '원'; }
+    function fmtMin(m) { return Math.floor(m / 60) + '시간 ' + (m % 60) + '분'; }
+    function dowName(s) { return ['일', '월', '화', '수', '목', '금', '토'][parseDate(s).getDay()]; }
+    function korDate(s) { var d = parseDate(s); return d.getFullYear() + '년 ' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일(' + dowName(s) + ')'; }
+    function shortDate(s) { var d = parseDate(s); return (d.getMonth() + 1) + '/' + d.getDate() + '(' + dowName(s) + ')'; }
+
+    // 기록 1건의 근무 분
+    function recMinutes(r) {
+      if (!r.rawIn || !r.rawOut) return 0;
+      var a = new Date(String(r.rawIn).replace(/-/g, '/'));
+      var b = new Date(String(r.rawOut).replace(/-/g, '/'));
+      var m = Math.floor((b - a) / 60000);
+      return (isNaN(m) || m < 0) ? 0 : m;
+    }
+
+    // 직원 설정 읽기 (예전 데이터 호환: 숫자 = 시급 / 금액 방식은 시급 미입력 처리)
+    function normWage(n) {
+      var v = wageCache[n];
+      if (v === undefined || v === null) return null;
+      if (typeof v === 'number') return { type: 'month', hourly: v, startDate: '' };
+      var hourly = (v.hourly !== undefined) ? Number(v.hourly) : (v.type === 'hour' ? Number(v.amount) : 0);
+      var type = (v.type === 'day' || v.type === 'week' || v.type === 'month') ? v.type : 'month';
+      return { type: type, hourly: hourly || 0, startDate: v.startDate || '' };
+    }
+    function anchorOf(n) { var w = normWage(n); return (w && w.startDate) ? w.startDate : ''; }
+
+    // 주 시작일: 업무 시작일이 있으면 그날부터 7일 단위, 없으면 월요일
+    function weekStartFor(n, dateStr) {
+      var a = anchorOf(n);
+      if (!a) return weekStartOf(dateStr);
+      return addDays(a, Math.floor(diffDays(a, dateStr) / 7) * 7);
+    }
+    // 월 정산 기간: 해당 달의 시작일 '일' ~ 다음 달 같은 일의 전날 (31일 등은 짧은 달의 말일로 보정)
+    function cycleRange(ym, day) {
+      var y = +ym.substring(0, 4), m = +ym.substring(5, 7);
+      var dim = function(yy, mm) { return new Date(yy, mm, 0).getDate(); };
+      var start = new Date(y, m - 1, Math.min(day, dim(y, m)));
+      var ny = (m === 12) ? y + 1 : y, nm = (m === 12) ? 1 : m + 1;
+      var end = new Date(ny, nm - 1, Math.min(day, dim(ny, nm)));
+      end.setDate(end.getDate() - 1);
+      return { start: fmtDate(start), end: fmtDate(end) };
+    }
+    // 선택한 날짜가 속한 월 정산 기간
+    function monthPeriodFor(n, dateStr) {
+      var a = anchorOf(n), y = +dateStr.substring(0, 4), m = +dateStr.substring(5, 7);
+      if (!a) return { start: dateStr.substring(0, 7) + '-01', end: fmtDate(new Date(y, m, 0)) };
+      var day = +a.substring(8, 10);
+      var r = cycleRange(dateStr.substring(0, 7), day);
+      if (dateStr >= r.start) return r;
+      var py = (m === 1) ? y - 1 : y, pm = (m === 1) ? 12 : m - 1;
+      return cycleRange(py + '-' + pad2(pm), day);
+    }
+    // 직원의 급여 형태에 맞는 정산 기간
+    function periodFor(n, sel) {
+      var w = normWage(n), t = w ? w.type : 'month';
+      if (t === 'day') return { start: sel, end: sel };
+      if (t === 'week') { var ws = weekStartFor(n, sel); return { start: ws, end: addDays(ws, 6) }; }
+      return monthPeriodFor(n, sel);
+    }
+
+    // 직원별 주(정산 기준)별 / 일별 근무 분
+    function buildStats() {
+      var weekly = {}, daily = {};
+      rawDataCache.records.forEach(function(r) {
+        var m = recMinutes(r);
+        if (!m || !r.date) return;
+        var ws = weekStartFor(r.name, r.date);
+        if (!weekly[r.name]) weekly[r.name] = {};
+        weekly[r.name][ws] = (weekly[r.name][ws] || 0) + m;
+        if (!daily[r.name]) daily[r.name] = {};
+        daily[r.name][r.date] = (daily[r.name][r.date] || 0) + m;
+      });
+      return { weekly: weekly, daily: daily };
+    }
+
+    // 주휴수당: 주 15시간 이상 → (주 근무시간 ÷ 40 × 8시간, 최대 8시간) × 시급
+    function holidayPay(wage, weekMin) {
+      var h = weekMin / 60;
+      if (h < 15) return 0;
+      return Math.round(wage * (Math.min(h, 40) / 40 * 8));
+    }
+    // 휴일 여부 / 휴일근무 가산수당: 8시간까지 0.5배, 초과분 1.0배 가산
+    function isHoliday(dateStr) {
+      if (paySettings.sunday && parseDate(dateStr).getDay() === 0) return true;
+      return (paySettings.holidays || []).indexOf(dateStr) !== -1;
+    }
+    function holidayWorkPay(wage, minutes) {
+      var h = minutes / 60;
+      return Math.round(wage * (Math.min(h, 8) * 0.5 + Math.max(h - 8, 0) * 1.0));
+    }
+
+    function loadWages(cb) {
+      acct('getWages')
+        .then(function(data) {
+          wageCache = data.wages || {};
+          try { localStorage.setItem('wageCache', JSON.stringify(wageCache)); } catch (e) {}
+          return acct('getPaySettings');
+        })
+        .then(function(res) {
+          if (res && res.settings) {
+            paySettings = res.settings;
+            try { localStorage.setItem('paySettings', JSON.stringify(paySettings)); } catch (e) {}
+          }
+          if (cb) cb();
+        })
+        .catch(function() {
+          try { wageCache = JSON.parse(localStorage.getItem('wageCache') || '{}'); } catch (e) { wageCache = {}; }
+          try { paySettings = JSON.parse(localStorage.getItem('paySettings') || 'null') || paySettings; } catch (e) {}
+          if (cb) cb();
+        });
+    }
+
+    function getPayNames() {
+      var set = {};
+      rawDataCache.records.forEach(function(r) { if (r.name) set[r.name] = true; });
+      for (var n in wageCache) set[n] = true;
+      return Object.keys(set).sort();
+    }
+
+    function initPayroll() {
+      var sel = document.getElementById('wage-name-select');
+      var prev = sel.value;
+      sel.innerHTML = '';
+      var names = getPayNames();
+      if (names.length === 0) {
+        var o = document.createElement('option');
+        o.value = ''; o.textContent = '직원 없음';
+        sel.appendChild(o);
+      }
+      names.forEach(function(n) {
+        var o = document.createElement('option');
+        o.value = n; o.textContent = n;
+        sel.appendChild(o);
+      });
+      if (prev && names.indexOf(prev) !== -1) sel.value = prev;
+      onWageNameChange();
+
+      if (!payInited) {
+        document.getElementById('pay-date').value = fmtDate(new Date());
+        payInited = true;
+      }
+      renderHolidayInputs();
+      renderPayroll();
+    }
+
+    function onWageNameChange() {
+      var name = document.getElementById('wage-name-select').value;
+      var w = name ? normWage(name) : null;
+      document.getElementById('wage-start-input').value = w ? w.startDate : '';
+      document.getElementById('wage-input').value = (w && w.hourly > 0) ? w.hourly : '';
+      document.getElementById('wage-type-select').value = w ? w.type : 'month';
+    }
+
+    function saveWage() {
+      var name = document.getElementById('wage-name-select').value;
+      var startDate = document.getElementById('wage-start-input').value;
+      var raw = document.getElementById('wage-input').value;
+      var hourly = Number(raw);
+      var type = document.getElementById('wage-type-select').value;
+      if (!name) { alert('직원을 선택해주세요.'); return; }
+      if (!raw || isNaN(hourly) || hourly <= 0) { alert('시급을 올바르게 입력해주세요.'); return; }
+
+      acct('saveWage', { name: name, wage: hourly, wageType: type, startDate: startDate })
+      .then(function(res) {
+        alert(res.message);
+        if (res.success) {
+          wageCache[name] = { type: type, hourly: hourly, startDate: startDate };
+          try { localStorage.setItem('wageCache', JSON.stringify(wageCache)); } catch (e) {}
+          renderPayroll();
+        }
+      })
+      .catch(function() { alert('저장 중 오류가 발생했습니다. 잠시 후 다시 시도해주세요.'); });
+    }
+
+    function renderHolidayInputs() {
+      document.getElementById('holiday-sunday-toggle').checked = paySettings.sunday !== false;
+      document.getElementById('holiday-dates').value = (paySettings.holidays || []).join('\n');
+    }
+
+    function saveHolidays() {
+      var list = document.getElementById('holiday-dates').value.split(/[\s,]+/).filter(function(x) { return x; });
+      var bad = list.filter(function(x) { return !/^\d{4}-\d{2}-\d{2}$/.test(x) || isNaN(parseDate(x).getTime()); });
+      if (bad.length) { alert('날짜 형식이 올바르지 않습니다 (예: 2026-12-25):\n' + bad.join(', ')); return; }
+      var settings = { sunday: document.getElementById('holiday-sunday-toggle').checked, holidays: list };
+      acct('savePaySettings', { settings: settings })
+      .then(function(res) {
+        alert(res.message);
+        if (res.success) {
+          paySettings = res.settings;
+          try { localStorage.setItem('paySettings', JSON.stringify(paySettings)); } catch (e) {}
+          renderHolidayInputs();
+          renderPayroll();
+        }
+      })
+      .catch(function() { alert('저장 중 오류가 발생했습니다. 잠시 후 다시 시도해주세요.'); });
+    }
+
+    function setPayToday() {
+      document.getElementById('pay-date').value = fmtDate(new Date());
+      renderPayroll();
+    }
+
+    function calcPayroll() {
+      var sel = document.getElementById('pay-date').value;
+      if (!sel) return { label: '', rows: [] };
+      var incWeekly = document.getElementById('holiday-toggle').checked;
+      var incHoliday = document.getElementById('holiday-work-toggle').checked;
+      var st = buildStats();
+      var names = {};
+      rawDataCache.records.forEach(function(r) { if (r.name) names[r.name] = true; });
+
+      var rows = [];
+      Object.keys(names).sort().forEach(function(n) {
+        var w = normWage(n), type = w ? w.type : 'month', wage = w ? w.hourly : 0;
+        var p = periodFor(n, sel);
+        var daily = st.daily[n] || {}, wk = st.weekly[n] || {};
+        var minutes = 0, dayCount = 0, holMin = 0, holPay = 0;
+        for (var d in daily) {
+          if (d < p.start || d > p.end) continue;
+          minutes += daily[d]; dayCount++;
+          if (isHoliday(d)) { holMin += daily[d]; holPay += holidayWorkPay(wage, daily[d]); }
+        }
+        // 주휴수당 대상 주: 주급 = 해당 주 / 월급 = 마지막 날이 정산기간에 속하는 주 / 일급 = 없음
+        var weekKeys = [];
+        if (type !== 'day') {
+          for (var s in wk) {
+            var e = addDays(s, 6);
+            if (type === 'week' ? (s === p.start) : (e >= p.start && e <= p.end)) weekKeys.push(s);
+          }
+        }
+        if (minutes === 0 && !(incWeekly && weekKeys.length > 0)) return;
+
+        var row = { name: n, type: type, hasWage: !!(w && wage > 0), wage: wage, range: p, minutes: minutes,
+                    dayCount: dayCount, base: 0, weekly: 0, holiday: 0, holMin: holMin, total: 0 };
+        if (row.hasWage) {
+          row.base = Math.round(wage * minutes / 60);
+          if (incWeekly) weekKeys.forEach(function(k) { row.weekly += holidayPay(wage, wk[k]); });
+          if (incHoliday) row.holiday = holPay;
+        }
+        row.total = row.base + row.weekly + row.holiday;
+        rows.push(row);
+      });
+      return { label: korDate(sel) + ' 기준 (직원별 정산기간은 각 카드 참고)', rows: rows };
+    }
+
+    function renderPayroll() {
+      var box = document.getElementById('pay-result');
+      if (!box) return;
+      var res = calcPayroll();
+      document.getElementById('pay-period-label').innerText = res.label;
+
+      if (res.rows.length === 0) {
+        box.innerHTML = '<div class="pay-empty">해당 기간의 근무 기록이 없습니다.</div>';
+        return;
+      }
+
+      var incWeekly = document.getElementById('holiday-toggle').checked;
+      var incHoliday = document.getElementById('holiday-work-toggle').checked;
+      var ln = function(a, b) { return '<div class="pay-line"><span>' + a + '</span><b>' + b + '</b></div>'; };
+      var html = '', totalMin = 0, totalAll = 0;
+
+      res.rows.forEach(function(r) {
+        totalMin += r.minutes;
+        html += '<div class="pay-card"><div class="pay-card-title">' + esc(r.name) +
+                ' <span style="font-size:11px;color:#2b7a78;">[' + PAY_LABEL[r.type] + ']</span></div>';
+        html += ln('정산기간', r.type === 'day' ? shortDate(r.range.start) : shortDate(r.range.start) + ' ~ ' + shortDate(r.range.end));
+        if (!r.hasWage) {
+          html += ln('근무시간', fmtMin(r.minutes)) +
+                  '<div class="pay-line"><span>급여</span><b style="color:#e2584d;">설정 필요 (위에서 시급·급여 형태를 저장해주세요)</b></div></div>';
+          return;
+        }
+        totalAll += r.total;
+        html += ln('시급', fmtWon(r.wage));
+        if (r.type !== 'day') html += ln('근무일수', r.dayCount + '일');
+        html += ln('근무시간', fmtMin(r.minutes)) + ln('기본급', fmtWon(r.base));
+        if (r.type !== 'day' && incWeekly) html += ln('주휴수당', fmtWon(r.weekly));
+        if (incHoliday) html += ln('휴일근무수당', fmtWon(r.holiday) + (r.holMin ? ' (휴일 ' + fmtMin(r.holMin) + ')' : ''));
+        html += '<div class="pay-line sum"><span>' + PAY_LABEL[r.type] + '</span><b>' + fmtWon(r.total) + '</b></div></div>';
+      });
+
+      if (res.rows.length > 1) {
+        html += '<div class="pay-card total"><div class="pay-card-title">전체 합계</div>' +
+                ln('총 근무시간', fmtMin(totalMin)) +
+                '<div class="pay-line sum"><span>총 지급 예상액</span><b>' + fmtWon(totalAll) + '</b></div></div>';
+      }
+      box.innerHTML = html;
+    }
+
+    document.getElementById('admin-pw').addEventListener('keypress', function(e) { if (e.key === 'Enter') checkPassword(); });
   </script>
 </body>
 </html>
