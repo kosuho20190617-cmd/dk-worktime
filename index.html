@@ -531,7 +531,7 @@
           const shortCat = shortCatMap[r.category] || r.category;
           const colorCls = badgeStyleMap[r.category] || 'bg-slate-50 text-slate-800 border-slate-200 dark:bg-slate-700 dark:text-slate-100 dark:border-slate-600';
           badge.className = `leading-none rounded border cursor-pointer flex flex-col items-center text-center overflow-hidden ${colorCls}`;
-          badge.innerHTML = `<span class="w-full px-px pt-0.5 text-[10px] sm:text-xs font-bold leading-[1.15] break-all">${r.workerName}</span><span class="w-full py-0.5 text-[9px] sm:text-[10px] font-extrabold leading-none border-t border-current/20 bg-white/50 dark:bg-black/20">${shortCat}</span>`;
+          badge.innerHTML = `<span class="w-full px-px pt-0.5 text-[10px] sm:text-xs font-bold leading-[1.15] break-all">${r.workerName}</span><span class="w-full py-0.5 text-[9px] sm:text-[10px] font-extrabold leading-none border-t border-current/20 bg-white/50 dark:bg-black/20"><span class="inline-block">${shortCat}</span>${parseFloat(r.hours) > 0 ? `<span class="inline-block">/${parseFloat(r.hours)}시간</span>` : ''}</span>`;
           badge.title = `${r.workerName} (${r.category} ${r.hours}h)`;
           content.appendChild(badge);
         });
@@ -546,7 +546,7 @@
       document.getElementById('nextMonthBtn').onclick = () => { curM++; if(curM>12){curM=1;curY++;} setMonthPickerValue(curY,curM); renderWork(); };
       document.getElementById('todayBtn').onclick = () => { const now=new Date(); curY=now.getFullYear(); curM=now.getMonth()+1; setMonthPickerValue(curY,curM); renderWork(); };
       
-      document.getElementById('openAddModalBtn').onclick = () => { document.getElementById('recordForm').reset(); document.getElementById('recordId').value=''; document.getElementById('inputDate').value = localToday(); document.getElementById('inputHours').value='2.5'; document.getElementById('inputMemo').value = '생산-Line 설비 유지 관리'; document.getElementById('modalTitle').textContent = '내역 등록'; document.getElementById('entryModal').classList.remove('hidden'); document.getElementById('deleteModalBtn').classList.add('hidden'); };
+      document.getElementById('openAddModalBtn').onclick = () => { document.getElementById('recordForm').reset(); document.getElementById('recordId').value=''; document.getElementById('inputDate').value = localToday(); document.getElementById('inputHours').value='2'; document.getElementById('inputMemo').value = '생산-Line 설비 유지 관리'; document.getElementById('modalTitle').textContent = '내역 등록'; document.getElementById('entryModal').classList.remove('hidden'); document.getElementById('deleteModalBtn').classList.add('hidden'); };
       document.getElementById('closeModalBtn').onclick = document.getElementById('cancelModalBtn').onclick = () => document.getElementById('entryModal').classList.add('hidden');
       
       document.getElementById('inputCategory').onchange = (e) => {
