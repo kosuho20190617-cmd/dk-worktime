@@ -105,7 +105,7 @@
         </div>
       </div>
     </header>
-    <main class="max-w-7xl mx-auto px-2 sm:px-6 lg:px-8 py-4 sm:py-6 flex-1 w-full space-y-4">
+    <main id="workCalPage" class="max-w-7xl mx-auto px-2 sm:px-6 lg:px-8 py-4 sm:py-6 flex-1 w-full space-y-4">
       <section class="bg-white dark:bg-slate-800 rounded-xl shadow-sm border border-slate-200 dark:border-slate-700 p-3 flex flex-col md:flex-row items-center justify-between gap-3">
         <div class="flex items-center space-x-2 w-full md:w-auto justify-between">
           <button type="button" id="prevMonthBtn" class="p-2 text-slate-500 hover:text-indigo-600 rounded-lg"><i class="fa-solid fa-chevron-left"></i></button>
@@ -114,6 +114,7 @@
           <button type="button" id="todayBtn" class="text-xs bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 font-medium px-2.5 py-1.5 rounded-md border border-slate-200 dark:border-slate-600">이번 달</button>
         </div>
         <div class="flex items-center space-x-2 w-full md:w-auto justify-end">
+          <button type="button" onclick="showWorkPage('stats')" class="mr-auto md:mr-2 text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-2 rounded-lg shadow-sm flex items-center space-x-1.5"><i class="fa-solid fa-users"></i><span>월간 집계</span></button>
           <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">근무자:</span>
           <select id="workerFilter" class="bg-slate-50 dark:bg-slate-700 border border-slate-300 dark:border-slate-600 text-xs sm:text-sm rounded-lg px-2.5 py-1.5"><option value="ALL">전체 보기</option></select>
         </div>
@@ -124,6 +125,14 @@
         </div>
         <div id="calendarGrid" class="grid grid-cols-7 gap-0.5 sm:gap-1 min-w-[280px]"></div>
       </section>
+    </main>
+    <main id="workStatsPage" class="hidden max-w-7xl mx-auto px-2 sm:px-6 lg:px-8 py-4 sm:py-6 flex-1 w-full space-y-3">
+      <button type="button" onclick="showWorkPage('calendar')" class="text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-2 rounded-lg shadow-sm flex items-center space-x-1.5"><i class="fa-solid fa-arrow-left"></i><span>달력으로</span></button>
+      <div class="flex items-center justify-center space-x-4">
+        <button type="button" onclick="document.getElementById('prevMonthBtn').click()" class="p-2 text-slate-500" title="이전 달"><i class="fa-solid fa-chevron-left"></i></button>
+        <span id="statsMonthLabel" class="text-base font-bold"></span>
+        <button type="button" onclick="document.getElementById('nextMonthBtn').click()" class="p-2 text-slate-500" title="다음 달"><i class="fa-solid fa-chevron-right"></i></button>
+      </div>
       <section class="bg-white dark:bg-slate-800 rounded-xl shadow-sm border border-slate-200 dark:border-slate-700 p-3 space-y-3">
         <h3 class="text-xs sm:text-sm font-bold flex items-center space-x-2"><i class="fa-solid fa-users text-indigo-600"></i><span>근무자별 월간 집계 내역</span></h3>
         <div id="workerBreakdownContainer" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
@@ -266,6 +275,7 @@
   </script>
   <script>
     function switchView(type) {
+      if (type === 'work') showWorkPage('calendar');
       document.getElementById('homeView').classList.add('hidden');
       if (type === 'work') {
         document.getElementById('workView').classList.remove('hidden');
@@ -276,6 +286,12 @@
         document.getElementById('scheduleView').classList.remove('hidden');
         initScheduleApp();
       }
+    }
+
+    function showWorkPage(page) {
+      document.getElementById('workCalPage').classList.toggle('hidden', page !== 'calendar');
+      document.getElementById('workStatsPage').classList.toggle('hidden', page !== 'stats');
+      window.scrollTo(0, 0);
     }
 
     function localToday() {
@@ -397,6 +413,7 @@
       });
 
       const filtered = filterEl.value === 'ALL' ? monthly : monthly.filter(r => r.workerName === filterEl.value);
+      document.getElementById('statsMonthLabel').textContent = `${y}년 ${m}월`;
       renderWorkerBreakdown(monthly);
       renderCalendar(y, m, filtered);
     }
@@ -425,7 +442,7 @@
       names.forEach(name => {
         const d = map[name];
         const card = document.createElement('div');
-        card.className = 'bg-slate-50 dark:bg-slate-700/50 border dark:border-slate-700 rounded-lg p-2.5';
+        card.className = 'min-w-0 bg-slate-50 dark:bg-slate-700/50 border dark:border-slate-700 rounded-lg p-2.5';
         card.innerHTML = `
           <div class="flex justify-between mb-1 text-xs font-bold"><span>${name}</span><span class="text-indigo-600 dark:text-indigo-400">총 ${d.totalHours}시간</span></div>
           <div class="grid grid-cols-4 text-center text-[10px] bg-white dark:bg-slate-800 p-1 rounded border dark:border-slate-700 text-slate-600 dark:text-slate-300">
@@ -450,7 +467,7 @@
           row.innerHTML = `
             <div class="min-w-0 flex-1">
               <div class="font-semibold">${p ? p.m + '/' + p.d : ''} ${r.category} ${r.hours}h</div>
-              ${r.memo ? `<div class="text-slate-500 dark:text-slate-400 truncate">${r.memo}</div>` : ''}
+              ${r.memo ? `<div class="text-slate-500 dark:text-slate-400 break-all">${r.memo}</div>` : ''}
             </div>
             <button type="button" data-rec-edit="${r.id}" class="px-3 py-2 text-xs font-semibold rounded-lg bg-indigo-50 text-indigo-700 dark:bg-indigo-900/40 dark:text-indigo-300 shrink-0">수정</button>
             <button type="button" data-rec-del="${r.id}" class="px-3 py-2 text-xs font-semibold rounded-lg bg-red-50 text-red-600 dark:bg-red-900/30 dark:text-red-300 shrink-0">삭제</button>`;
